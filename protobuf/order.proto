@@ -1,0 +1,51 @@
+syntax = "proto3";
+package order;
+
+//Import path: github.com/Sab-429/kitchen/protobuf;
+//module path from go.mod (github.com/Sab-429/kitchen).
+//The go_package option format is: "import_path;package_name"
+//import_path tells protoc where to generate the Go files
+//package name is order
+//package_name is the Go package name that will be used in the generated code
+option go_package = "github.com/Sab-429/kitchen/protobuf;order";
+
+//- import_path tells protoc where to generate the Go files
+//- package_name is the Go package name that will be used in the generated code
+service OrdersService {
+    rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+    rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+    rpc GetOrders(GetOrdersRequest) returns (GetOrdersResponse);
+}
+
+message Order {
+    int32 order_id = 1;
+    int32 customer_id = 2;
+    int32 product_id = 3;
+    int32 quantity = 4;
+}
+message CreateOrderRequest {
+    int32 customer_id = 1;
+    int32 product_id = 2;
+    int32 quantity = 3;
+}
+
+message CreateOrderResponse {
+    string status = 1;
+    int32 order_id = 2;
+}
+
+message GetOrderRequest {
+    int32 order_id = 1;
+}
+
+message GetOrderResponse {
+    Order order = 1;
+}
+
+message GetOrdersRequest {
+    int32 customer_id = 1;
+}
+
+message GetOrdersResponse {
+    repeated Order orders = 1;
+}
