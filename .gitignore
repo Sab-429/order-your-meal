@@ -1,0 +1,23 @@
+# Go binaries
+/*.exe
+/*.exe~.gitmodules
+
+# Go package cache
+#/go/pkg/mod/
+
+# Compiled Go binary
+/app
+
+# IDE and editor files
+.vscode/
+*.swp
+*.swo
+*.suo
+*.Lock
+
+# Generated protobuf files (if you regenerate them frequently)
+# services/common/genProto/orders/order.pb.go
+# services/common/genProto/orders/order_grpc.pb.go
+
+# Toolchain special files
+go.sum

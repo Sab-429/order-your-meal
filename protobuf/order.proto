@@ -11,6 +11,8 @@ option go_package = "github.com/Sab-429/kitchen/protobuf;order";
 
 //- import_path tells protoc where to generate the Go files
 //- package_name is the Go package name that will be used in the generated code
+//command to generate both Go protocol buffer plugin, gRPC stubs
+//protoc --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative protobuf/order.proto
 service OrdersService {
     rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
     rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
