@@ -28,7 +28,7 @@ func (s *gRPCServer) Run() error {
 	orderService := service.NewOrderService()
 	handler.NewgRPCOrdersService(gRPCServer, orderService)
 
-	log.Println("gRPC server running on port %s", s.addr)
+	log.Printf("gRPC server running on port %s", s.addr)
 
 	return gRPCServer.Serve(listener)
 }
