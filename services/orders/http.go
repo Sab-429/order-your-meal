@@ -12,7 +12,7 @@ type httpServer struct {
 	addr string
 }
 
-func NewhttpServer(addr string) *httpServer {
+func NewHttpServer(addr string) *httpServer {
 	return &httpServer{addr : addr}
 }
 
