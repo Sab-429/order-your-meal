@@ -12,7 +12,7 @@ type httpServer struct {
 	addr string
 }
 
-func NewHttpServer(addr string) *httpServer {
+func NewHTTPServer(addr string) *httpServer {
 	return &httpServer{addr : addr}
 }
 
@@ -20,7 +20,7 @@ func (s *httpServer) Run() error {
 	router := http.NewServeMux()
 
 	orderService := service.NewOrderService()
-	orderHandler := handler.NewHttpOrdersHandler(orderService)
+	orderHandler := handler.NewHTTPOrdersHandler(orderService)
 
 	orderHandler.RegisterRouter(router)
 

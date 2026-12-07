@@ -8,4 +8,6 @@ import (
 
 type OrderService interface {
 	CreateOrder(context.Context, *orders.Order) error
+	GetOrder(ctx context.Context, OrderID int32) (*orders.Order, error)
+	GetOrders(ctx context.Context, CustomerID int32) ([]*orders.Order, error)
 }
