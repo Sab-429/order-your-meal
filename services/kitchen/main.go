@@ -17,6 +17,8 @@ func NewgRPCClient(addr string) *grpc.ClientConn{
 }
 
 func main() {
-	httpServer := NewHTTPServer(":1000")
-	httpServer.Run()
+	httpServer := NewHTTPServer(":8080")
+	if err := httpServer.Run(); err != nil {
+		log.Fatalf("HTTP server failed: %v", err)
+	}
 }
