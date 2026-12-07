@@ -13,7 +13,8 @@ import (
 type httpServer struct {
 	addr string
 }
-func NewHttpServer(addr string) *httpServer {
+
+func NewHTTPServer(addr string) *httpServer {
 	return &httpServer{addr: addr}
 }
 
@@ -31,26 +32,26 @@ func (s *httpServer) Run() error {
 
 		_, err := c.CreateOrder(ctx, &orders.CreateOrderRequest{
 			CustomerId: 24,
-			ProductId: 3123,
-			Quantity: 2,
+			ProductId:  3123,
+			Quantity:   2,
 		})
 		if err != nil {
 			log.Fatalf("client error: %v", err)
 		}
+		res, err := c.GetOrders(ctx, &orders.GetOrdersRequest{
+			CustomerId: 42,
+		})
+		if err != nil {
+			log.Fatalf("client error : %v", err)
+		}
+
+		t := template.Must(template.New("orders").Parse(ordersTemplate))
+
+		if err := t.Execute(w, res.GetOrders()); err != nil {
+			log.Fatalf("template error: %v", err)
+		}
 	})
 
-	res, err := c.GetOrders(ctx, &orders.GetOrderRequest{
-		CustomerID: 42,
-	})
-	if err != nil {
-		log.Fatalf("client error : %v", err)
-	}
-
-	t := template.Must(template.New("orders").Parse(ordersTemplate))
-
-	if err := t.Execute(w, res.GetOrders()); err != nil{
-		log.Fatalf("template error: %v", err)
-	}
 	log.Println("Starting server on", s.addr)
 	return http.ListenAndServe(s.addr, router)
 }
