@@ -22,18 +22,33 @@ func NewgRPCOrdersService(grpc *grpc.Server, ordersService types.OrderService) {
 
 func (h *OrdersgRPCHandler) CreateOrder(ctx context.Context, req *orders.CreateOrderRequest) (*orders.CreateOrderResponse, error) {
 	order := &orders.Order{
-		OrderId: 42,
-		CustomerId: 2,
-		ProductId: 1,
-		Quantity: 10,
+		CustomerId: req.CustomerId,
+		ProductId:  req.ProductId,
+		Quantity:   req.Quantity,
 	}
 	err := h.ordersService.CreateOrder(ctx, order)
 	if err != nil {
 		return nil, err
 	}
 
-	res := &orders.CreateOrderResponse{
-		Status: "success",
+	return &orders.CreateOrderResponse{
+		Status:  "success",
+		OrderId: order.OrderId,
+	}, nil
+}
+
+func (h *OrdersgRPCHandler) GetOrder(ctx context.Context, req *orders.GetOrderRequest) (*orders.GetOrderResponse, error) {
+	order, err := h.ordersService.GetOrder(ctx, req.OrderId)
+	if err != nil {
+		return nil, err
 	}
-	return res, nil
+	return &orders.GetOrderResponse{Order: order}, nil
+}
+
+func (h *OrdersgRPCHandler) GetOrders(ctx context.Context, req *orders.GetOrdersRequest) (*orders.GetOrdersResponse, error) {
+	result, err := h.ordersService.GetOrders(ctx, req.CustomerId)
+	if err != nil {
+		return nil, err
+	}
+	return &orders.GetOrdersResponse{Orders: result}, nil
 }

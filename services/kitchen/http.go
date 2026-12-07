@@ -31,9 +31,9 @@ func (s *httpServer) Run() error {
 		defer cancel()
 
 		_, err := c.CreateOrder(ctx, &orders.CreateOrderRequest{
-			CustomerId: 24,
-			ProductId:  3123,
-			Quantity:   2,
+			CustomerId: 42,
+			ProductId:  1,
+			Quantity:   10,
 		})
 		if err != nil {
 			log.Fatalf("client error: %v", err)
@@ -72,8 +72,8 @@ var ordersTemplate = `
         </tr>
         {{range .}}
         <tr>
-            <td>{{.OrderID}}</td>
-            <td>{{.CustomerID}}</td>
+            <td>{{.OrderId}}</td>
+            <td>{{.CustomerId}}</td>
             <td>{{.Quantity}}</td>
         </tr>
         {{end}}
