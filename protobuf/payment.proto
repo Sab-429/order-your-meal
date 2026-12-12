@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package payment;
+
+
+option go_package = "github/Sab-429/kitchen/protobuf;payment";
+
+service PaymentService {
+    rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse);
+    rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
+    rpc GetPayments(GetPaymentsRequest) returns (GetPaymentResponse);
+}
+
+
+message Payment {
+    int32 payment_id = 1;
+    int32 order_id = 2;
+    int32 customer_id = 3;
+    double amount = 4;
+    string payment_method =5;
+    string status = 6;
+    string transaction_id = 7;
+}
+
+message CreatePaymentRequest {
+    int32 order_id = 1;
+    int32 customer_id = 2;
+    double amount = 3;
+    string payment_method = 4;
+}
+
+message CreatePaymentResponse {
+    string status = 1;
+    int32 payment_id = 2;
+    string transaction_id = 3;
+}
+
+message GetPaymentRequest {
+    int32 payment_id = 1;
+}
+
+message GetPaymentResponse {
+    Payment payment = 1;
+}
+
+message GetPaymentsRequest {
+    int32 order_id = 1;
+}
+
+message GetPaymentsResponse {
+    repeated Payment payments = 1;
+}
