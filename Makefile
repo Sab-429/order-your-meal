@@ -3,6 +3,9 @@ run-orders:
 
 run-kitchen:
 	@go run services/kitchen/*.go
+
+run-payment:
+	@go run services/payment/*.go
 gen:
 	@protoc \
 		--proto_path=protobuf \

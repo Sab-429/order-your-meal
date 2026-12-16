@@ -31,7 +31,7 @@ func (s *PaymentService) CreatePayment(ctx context.Context, payment *payments.Pa
     	return errors.New("invalid payment details")
     }
 	s.mu.Lock()
-	defer s.mu.Lock()
+	defer s.mu.Unlock()
 	payment.PaymentId = s.nextID
 
 	payment.Status = "SUCCESS"
