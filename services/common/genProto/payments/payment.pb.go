@@ -451,12 +451,12 @@ const file_payment_proto_rawDesc = "" +
 	"\x12GetPaymentsRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\x05R\aorderId\"C\n" +
 	"\x13GetPaymentsResponse\x12,\n" +
-	"\bpayments\x18\x01 \x03(\v2\x10.payment.PaymentR\bpayments2\xf0\x01\n" +
+	"\bpayments\x18\x01 \x03(\v2\x10.payment.PaymentR\bpayments2\xf1\x01\n" +
 	"\x0ePaymentService\x12N\n" +
 	"\rCreatePayment\x12\x1d.payment.CreatePaymentRequest\x1a\x1e.payment.CreatePaymentResponse\x12E\n" +
 	"\n" +
-	"GetPayment\x12\x1a.payment.GetPaymentRequest\x1a\x1b.payment.GetPaymentResponse\x12G\n" +
-	"\vGetPayments\x12\x1b.payment.GetPaymentsRequest\x1a\x1b.payment.GetPaymentResponseB)Z'github/Sab-429/kitchen/protobuf;paymentb\x06proto3"
+	"GetPayment\x12\x1a.payment.GetPaymentRequest\x1a\x1b.payment.GetPaymentResponse\x12H\n" +
+	"\vGetPayments\x12\x1b.payment.GetPaymentsRequest\x1a\x1c.payment.GetPaymentsResponseB)Z'github/Sab-429/kitchen/protobuf;paymentb\x06proto3"
 
 var (
 	file_payment_proto_rawDescOnce sync.Once
@@ -488,7 +488,7 @@ var file_payment_proto_depIdxs = []int32{
 	5, // 4: payment.PaymentService.GetPayments:input_type -> payment.GetPaymentsRequest
 	2, // 5: payment.PaymentService.CreatePayment:output_type -> payment.CreatePaymentResponse
 	4, // 6: payment.PaymentService.GetPayment:output_type -> payment.GetPaymentResponse
-	4, // 7: payment.PaymentService.GetPayments:output_type -> payment.GetPaymentResponse
+	6, // 7: payment.PaymentService.GetPayments:output_type -> payment.GetPaymentsResponse
 	5, // [5:8] is the sub-list for method output_type
 	2, // [2:5] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name

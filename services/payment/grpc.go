@@ -4,17 +4,19 @@ import (
 	"log"
 	"net"
 
+	handler "github.com/Sab-429/kitchen/services/payment/handler/payments"
+	"github.com/Sab-429/kitchen/services/payment/service"
+	"google.golang.org/grpc"
 )
-
 type gRPCServer struct {
-	addr  string
+	addr string
 }
 
-func NewgRPCServer(addr string) * gRPCServer {
+func NewgRPCServer(addr string) *gRPCServer {
 	return &gRPCServer{addr: addr}
 }
 
-func (s *NewgRPCServer) Run() error {
+func (s *gRPCServer) Run() error {
 	listener, err := net.Listen("tcp", s.addr)
 	if err != nil {
 		log.Fatalf("Failed to listen: %v", err)
@@ -22,8 +24,12 @@ func (s *NewgRPCServer) Run() error {
 	gRPCServer := grpc.NewServer()
 
 	//register GRPC services
-	orderService := service.NewOrderService()
-	handler.NewgRPCOrdersService(gRPCServer, orderService)
+	paymentService := service.NewPaymentService()
+
+	handler.NewPaymentsgRPCService(
+		gRPCServer,
+		paymentService,
+	)
 
 	log.Printf("gRPC server running on port %s", s.addr)
 

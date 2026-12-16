@@ -8,7 +8,7 @@ option go_package = "github/Sab-429/kitchen/protobuf;payment";
 service PaymentService {
     rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse);
     rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
-    rpc GetPayments(GetPaymentsRequest) returns (GetPaymentResponse);
+    rpc GetPayments(GetPaymentsRequest) returns (GetPaymentsResponse);
 }
 
 
