@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "github.com/Sab-429/kitchen/services/common/genProto/inventory;inventory";
+
+service InventoryService {
+    rpc AddStock(AddStockRequest) returns (AddStockResponse);
+    rpc GetStock(GetStockRequest) returns (GetStockResponse);
+    rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+    rpc ReleaseStock(ReleaseStockRequest) returns (ReleaseStockResponse);
+    rpc ConfirmStock(ConfirmStockRequest) returns (ConfirmStockResponse);
+}
+
+message StockItem {
+    int64 product_id = 1;
+    int64 quantity = 2;
+}
+
+
+message AddStockRequest {
+    int64 product_id = 1;
+    int64 quantity = 2;
+}
+
+message AddStockResponse {
+    int64 product_id = 1;
+    int64 total_quantity = 2;
+    int64 available_quantity = 3;
+}
+
+message GetStockRequest {
+    int64 product_id = 1;
+}
+
+message GetStockResponse {
+    int64 product_id = 1;
+    int64 total_quantity = 2;
+    int64 reserved_quantity = 3;
+    int64 available_quantity = 4;
+}
+
+message ReserveStockRequest {
+    string reservation_id = 1;
+    int64 order_id = 2;
+    repeated StockItem items = 3;
+}
+
+message ReserveStockResponse {
+    string reservation_id = 1;
+    string status = 2;
+}
+
+message ReleaseStockRequest {
+    string reservation_id = 1;
+}
+
+message ReleaseStockResponse {
+    string reservation_id = 1;
+    string status = 2;
+}
+
+message ConfirmStockRequest {
+    string reservation_id = 1;
+}
+
+message ConfirmStockResponse {
+    string reservation_id = 1;
+    string status = 2;
+}
