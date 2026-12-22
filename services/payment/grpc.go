@@ -1,19 +1,24 @@
 package main
 
 import (
+	"context"
+	"database/sql"
 	"log"
 	"net"
 
 	handler "github.com/Sab-429/kitchen/services/payment/handler/payments"
+	"github.com/Sab-429/kitchen/services/payment/client"
 	"github.com/Sab-429/kitchen/services/payment/service"
 	"google.golang.org/grpc"
 )
+
 type gRPCServer struct {
 	addr string
+	db   *sql.DB
 }
 
-func NewgRPCServer(addr string) *gRPCServer {
-	return &gRPCServer{addr: addr}
+func NewgRPCServer(addr string, db *sql.DB) *gRPCServer {
+	return &gRPCServer{addr: addr, db: db}
 }
 
 func (s *gRPCServer) Run() error {
@@ -23,9 +28,18 @@ func (s *gRPCServer) Run() error {
 	}
 	gRPCServer := grpc.NewServer()
 
-	//register GRPC services
-	paymentService := service.NewPaymentService()
+	// Wire the orders gRPC client so payment can verify orders before charging.
+	orderClient, err := client.NewOrderClient("localhost:50051")
+	if err != nil {
+		log.Fatalf("failed to create orders client: %v", err)
+	}
+	defer orderClient.Close()
 
+	// register GRPC services
+	paymentService := service.NewPaymentService(s.db, orderClient)
+	if err := paymentService.InitSchema(context.Background()); err != nil {
+		log.Fatalf("failed to init schema: %v", err)
+	}
 	handler.NewPaymentsgRPCService(
 		gRPCServer,
 		paymentService,
