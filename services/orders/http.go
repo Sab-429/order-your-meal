@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"database/sql"
 	"log"
 	"net/http"
 
@@ -10,16 +12,20 @@ import (
 
 type httpServer struct {
 	addr string
+	db   *sql.DB
 }
 
-func NewHTTPServer(addr string) *httpServer {
-	return &httpServer{addr : addr}
+func NewHTTPServer(addr string, db *sql.DB) *httpServer {
+	return &httpServer{addr: addr, db: db}
 }
 
 func (s *httpServer) Run() error {
 	router := http.NewServeMux()
 
-	orderService := service.NewOrderService()
+	orderService := service.NewOrderService(s.db)
+	if err := orderService.InitSchema(context.Background()); err != nil {
+		return err
+	}
 	orderHandler := handler.NewHTTPOrdersHandler(orderService)
 
 	orderHandler.RegisterRouter(router)
@@ -27,5 +33,3 @@ func (s *httpServer) Run() error {
 	log.Println("Starting server on", s.addr)
 	return http.ListenAndServe(s.addr, router)
 }
-
-

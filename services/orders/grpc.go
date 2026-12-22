@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"database/sql"
 	"log"
 	"net"
 
@@ -11,10 +13,11 @@ import (
 
 type gRPCServer struct {
 	addr string
+	db   *sql.DB
 }
 
-func NewgRPCServer(addr string) *gRPCServer {
-	return &gRPCServer{addr: addr}
+func NewgRPCServer(addr string, db *sql.DB) *gRPCServer {
+	return &gRPCServer{addr: addr, db: db}
 }
 
 func (s *gRPCServer) Run() error {
@@ -24,8 +27,11 @@ func (s *gRPCServer) Run() error {
 	}
 	gRPCServer := grpc.NewServer()
 
-	//register GRPC services
-	orderService := service.NewOrderService()
+	// register GRPC services
+	orderService := service.NewOrderService(s.db)
+	if err := orderService.InitSchema(context.Background()); err != nil {
+		return err
+	}
 	handler.NewgRPCOrdersService(gRPCServer, orderService)
 
 	log.Printf("gRPC server running on port %s", s.addr)

@@ -21,3 +21,6 @@
 
 # Toolchain special files
 go.sum
+# Environment variables
+.env
+.env.local
