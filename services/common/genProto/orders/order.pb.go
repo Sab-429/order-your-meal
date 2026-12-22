@@ -27,6 +27,9 @@ type Order struct {
 	CustomerId    int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	ProductId     int32                  `protobuf:"varint,3,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
 	Quantity      int32                  `protobuf:"varint,4,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	Status        string                 `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	AmountPoisa   int64                  `protobuf:"varint,6,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"`
+	PaymentId     int32                  `protobuf:"varint,7,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -85,6 +88,27 @@ func (x *Order) GetProductId() int32 {
 func (x *Order) GetQuantity() int32 {
 	if x != nil {
 		return x.Quantity
+	}
+	return 0
+}
+
+func (x *Order) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *Order) GetAmountPoisa() int64 {
+	if x != nil {
+		return x.AmountPoisa
+	}
+	return 0
+}
+
+func (x *Order) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
 	}
 	return 0
 }
@@ -381,14 +405,18 @@ var File_order_proto protoreflect.FileDescriptor
 
 const file_order_proto_rawDesc = "" +
 	"\n" +
-	"\vorder.proto\x12\x05order\"~\n" +
+	"\vorder.proto\x12\x05order\"\xd8\x01\n" +
 	"\x05Order\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\x05R\aorderId\x12\x1f\n" +
 	"\vcustomer_id\x18\x02 \x01(\x05R\n" +
 	"customerId\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x03 \x01(\x05R\tproductId\x12\x1a\n" +
-	"\bquantity\x18\x04 \x01(\x05R\bquantity\"p\n" +
+	"\bquantity\x18\x04 \x01(\x05R\bquantity\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\tR\x06status\x12!\n" +
+	"\famount_poisa\x18\x06 \x01(\x03R\vamountPoisa\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\a \x01(\x05R\tpaymentId\"p\n" +
 	"\x12CreateOrderRequest\x12\x1f\n" +
 	"\vcustomer_id\x18\x01 \x01(\x05R\n" +
 	"customerId\x12\x1d\n" +

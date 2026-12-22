@@ -24,6 +24,9 @@ message Order {
     int32 customer_id = 2;
     int32 product_id = 3;
     int32 quantity = 4;
+    string status = 5;
+    int64 amount_poisa = 6;
+    int32 payment_id = 7;
 }
 message CreateOrderRequest {
     int32 customer_id = 1;

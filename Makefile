@@ -6,6 +6,17 @@ run-kitchen:
 
 run-payment:
 	@go run services/payment/*.go
+
+run-inventory:
+	@go run services/inventory/*.go
+
+run-all:
+	@go run services/orders/*.go & \
+	go run services/kitchen/*.go & \
+	go run services/payment/*.go & \
+	go run services/inventory/*.go & \
+	wait
+
 gen:
 	@protoc \
 		--proto_path=protobuf \
@@ -25,7 +36,6 @@ gen_payment:
 		protobuf/payment.proto
 
 gen_inventory:
-	mkdir -p services/common/genProto/inventory
 	protoc \
 		--proto_path=protobuf \
 		--go_out=services/common/genProto/inventory \

@@ -26,8 +26,7 @@ func (s *PaymentService) CreatePayment(ctx context.Context, payment *payments.Pa
 	}
 
 	if payment.GetOrderId() <= 0 ||
-    	payment.GetCustomerId() <= 0 ||
-    	payment.GetAmount() <= 0 {
+    	payment.GetCustomerId() <= 0 {
     	return errors.New("invalid payment details")
     }
 	s.mu.Lock()

@@ -28,7 +28,6 @@ func (h *PaymentsgRPCHandler) CreatePayment(ctx context.Context, req *payments.C
 	payment := &payments.Payment{
 		OrderId:       req.OrderId,
 		CustomerId:    req.CustomerId,
-		Amount:        req.Amount,
 		PaymentMethod: req.PaymentMethod,
 	}
 	err := h.paymentsService.CreatePayment(ctx, payment)

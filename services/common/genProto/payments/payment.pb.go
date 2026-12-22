@@ -30,6 +30,7 @@ type Payment struct {
 	PaymentMethod string                 `protobuf:"bytes,5,opt,name=payment_method,json=paymentMethod,proto3" json:"payment_method,omitempty"`
 	Status        string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
 	TransactionId string                 `protobuf:"bytes,7,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
+	AmountPoisa   int64                  `protobuf:"varint,8,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -113,11 +114,17 @@ func (x *Payment) GetTransactionId() string {
 	return ""
 }
 
+func (x *Payment) GetAmountPoisa() int64 {
+	if x != nil {
+		return x.AmountPoisa
+	}
+	return 0
+}
+
 type CreatePaymentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OrderId       int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	CustomerId    int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
-	Amount        float64                `protobuf:"fixed64,3,opt,name=amount,proto3" json:"amount,omitempty"`
 	PaymentMethod string                 `protobuf:"bytes,4,opt,name=payment_method,json=paymentMethod,proto3" json:"payment_method,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -163,13 +170,6 @@ func (x *CreatePaymentRequest) GetOrderId() int32 {
 func (x *CreatePaymentRequest) GetCustomerId() int32 {
 	if x != nil {
 		return x.CustomerId
-	}
-	return 0
-}
-
-func (x *CreatePaymentRequest) GetAmount() float64 {
-	if x != nil {
-		return x.Amount
 	}
 	return 0
 }
@@ -421,7 +421,7 @@ var File_payment_proto protoreflect.FileDescriptor
 
 const file_payment_proto_rawDesc = "" +
 	"\n" +
-	"\rpayment.proto\x12\apayment\"\xe2\x01\n" +
+	"\rpayment.proto\x12\apayment\"\x85\x02\n" +
 	"\aPayment\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12\x19\n" +
@@ -431,13 +431,13 @@ const file_payment_proto_rawDesc = "" +
 	"\x06amount\x18\x04 \x01(\x01R\x06amount\x12%\n" +
 	"\x0epayment_method\x18\x05 \x01(\tR\rpaymentMethod\x12\x16\n" +
 	"\x06status\x18\x06 \x01(\tR\x06status\x12%\n" +
-	"\x0etransaction_id\x18\a \x01(\tR\rtransactionId\"\x91\x01\n" +
+	"\x0etransaction_id\x18\a \x01(\tR\rtransactionId\x12!\n" +
+	"\famount_poisa\x18\b \x01(\x03R\vamountPoisa\"\x7f\n" +
 	"\x14CreatePaymentRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\x05R\aorderId\x12\x1f\n" +
 	"\vcustomer_id\x18\x02 \x01(\x05R\n" +
-	"customerId\x12\x16\n" +
-	"\x06amount\x18\x03 \x01(\x01R\x06amount\x12%\n" +
-	"\x0epayment_method\x18\x04 \x01(\tR\rpaymentMethod\"u\n" +
+	"customerId\x12%\n" +
+	"\x0epayment_method\x18\x04 \x01(\tR\rpaymentMethodJ\x04\b\x03\x10\x04\"u\n" +
 	"\x15CreatePaymentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
