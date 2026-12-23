@@ -35,6 +35,7 @@ func NewInventoryService(db *sql.DB) *InventoryService {
 }
 
 // InitSchema creates the stocks, reservations, and reservation_items tables.
+// Includes ALTER TABLE migrations for existing databases.
 func (s *InventoryService) InitSchema(ctx context.Context) error {
 	const q = `
 		CREATE TABLE IF NOT EXISTS stocks (
@@ -44,21 +45,19 @@ func (s *InventoryService) InitSchema(ctx context.Context) error {
 			price_poisa       BIGINT NOT NULL DEFAULT 0,
 			updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
-
+		ALTER TABLE stocks ADD COLUMN IF NOT EXISTS price_poisa BIGINT NOT NULL DEFAULT 0;
 		CREATE TABLE IF NOT EXISTS reservations (
 			reservation_id TEXT PRIMARY KEY,
 			order_id       BIGINT NOT NULL,
 			status         TEXT NOT NULL DEFAULT 'RESERVED',
 			created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
-
 		CREATE TABLE IF NOT EXISTS reservation_items (
 			reservation_id TEXT NOT NULL REFERENCES reservations(reservation_id) ON DELETE CASCADE,
 			product_id     BIGINT NOT NULL,
 			quantity       BIGINT NOT NULL CHECK (quantity > 0),
 			PRIMARY KEY (reservation_id, product_id)
 		);
-
 		CREATE INDEX IF NOT EXISTS idx_reservations_order_id ON reservations(order_id);
 		CREATE INDEX IF NOT EXISTS idx_reservation_items_product ON reservation_items(product_id);
 	`

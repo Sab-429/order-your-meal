@@ -51,6 +51,7 @@ func NewPaymentService(db *sql.DB, orderClient *client.OrderClient, inventoryCli
 }
 
 // InitSchema creates the payments table if it does not already exist.
+// Includes ALTER TABLE migrations for existing databases.
 func (s *PaymentService) InitSchema(ctx context.Context) error {
 	const q = `
 		CREATE TABLE IF NOT EXISTS payments (
@@ -67,6 +68,9 @@ func (s *PaymentService) InitSchema(ctx context.Context) error {
 			razorpay_signature TEXT,
 			created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
+		ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_order_id TEXT;
+		ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_payment_id TEXT;
+		ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_signature TEXT;
 		CREATE INDEX IF NOT EXISTS idx_payments_order_id ON payments(order_id);
 		CREATE UNIQUE INDEX IF NOT EXISTS uq_payments_order_id ON payments(order_id);
 	`
