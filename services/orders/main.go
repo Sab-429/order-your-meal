@@ -9,13 +9,16 @@ import (
 
 	_ "github.com/lib/pq"
 	"github.com/joho/godotenv"
+	"github.com/Sab-429/kitchen/services/orders/client"
 )
 
 func main() {
-	// Load .env file for local development (Neon connection string etc.).
 	_ = godotenv.Load()
 
 	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		log.Fatal("DATABASE_URL is not set. Define it in .env or your environment.")
+	}
 
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
@@ -23,7 +26,6 @@ func main() {
 	}
 	defer db.Close()
 
-	// Ensure the database is reachable before starting servers.
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	if err := db.PingContext(ctx); err != nil {
@@ -31,9 +33,16 @@ func main() {
 	}
 	log.Println("Connected to orders database")
 
-	httpServer := NewHTTPServer(":8000", db)
+	// Wire inventory client for product price lookup and stock reservation
+	inventoryCli, err := client.NewInventoryClient("localhost:50053")
+	if err != nil {
+		log.Fatalf("failed to create inventory client: %v", err)
+	}
+	defer inventoryCli.Close()
+
+	httpServer := NewHTTPServer(":8000", db, inventoryCli)
 	go httpServer.Run()
 
-	gRPCServer := NewgRPCServer(":50051", db)
+	gRPCServer := NewgRPCServer(":50051", db, inventoryCli)
 	gRPCServer.Run()
 }

@@ -417,6 +417,230 @@ func (x *GetPaymentsResponse) GetPayments() []*Payment {
 	return nil
 }
 
+type VerifyPaymentRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId         int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	RazorpayPaymentId string                 `protobuf:"bytes,2,opt,name=razorpay_payment_id,json=razorpayPaymentId,proto3" json:"razorpay_payment_id,omitempty"`
+	RazorpaySignature string                 `protobuf:"bytes,3,opt,name=razorpay_signature,json=razorpaySignature,proto3" json:"razorpay_signature,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *VerifyPaymentRequest) Reset() {
+	*x = VerifyPaymentRequest{}
+	mi := &file_payment_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyPaymentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyPaymentRequest) ProtoMessage() {}
+
+func (x *VerifyPaymentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyPaymentRequest.ProtoReflect.Descriptor instead.
+func (*VerifyPaymentRequest) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *VerifyPaymentRequest) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
+	}
+	return 0
+}
+
+func (x *VerifyPaymentRequest) GetRazorpayPaymentId() string {
+	if x != nil {
+		return x.RazorpayPaymentId
+	}
+	return ""
+}
+
+func (x *VerifyPaymentRequest) GetRazorpaySignature() string {
+	if x != nil {
+		return x.RazorpaySignature
+	}
+	return ""
+}
+
+type VerifyPaymentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	PaymentId     int32                  `protobuf:"varint,2,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	OrderId       int32                  `protobuf:"varint,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyPaymentResponse) Reset() {
+	*x = VerifyPaymentResponse{}
+	mi := &file_payment_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyPaymentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyPaymentResponse) ProtoMessage() {}
+
+func (x *VerifyPaymentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyPaymentResponse.ProtoReflect.Descriptor instead.
+func (*VerifyPaymentResponse) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *VerifyPaymentResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *VerifyPaymentResponse) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
+	}
+	return 0
+}
+
+func (x *VerifyPaymentResponse) GetOrderId() int32 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+type FailPaymentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId     int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FailPaymentRequest) Reset() {
+	*x = FailPaymentRequest{}
+	mi := &file_payment_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailPaymentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailPaymentRequest) ProtoMessage() {}
+
+func (x *FailPaymentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailPaymentRequest.ProtoReflect.Descriptor instead.
+func (*FailPaymentRequest) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *FailPaymentRequest) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
+	}
+	return 0
+}
+
+type FailPaymentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	PaymentId     int32                  `protobuf:"varint,2,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	OrderId       int32                  `protobuf:"varint,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FailPaymentResponse) Reset() {
+	*x = FailPaymentResponse{}
+	mi := &file_payment_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailPaymentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailPaymentResponse) ProtoMessage() {}
+
+func (x *FailPaymentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailPaymentResponse.ProtoReflect.Descriptor instead.
+func (*FailPaymentResponse) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *FailPaymentResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *FailPaymentResponse) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
+	}
+	return 0
+}
+
+func (x *FailPaymentResponse) GetOrderId() int32 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
 var File_payment_proto protoreflect.FileDescriptor
 
 const file_payment_proto_rawDesc = "" +
@@ -451,12 +675,32 @@ const file_payment_proto_rawDesc = "" +
 	"\x12GetPaymentsRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\x05R\aorderId\"C\n" +
 	"\x13GetPaymentsResponse\x12,\n" +
-	"\bpayments\x18\x01 \x03(\v2\x10.payment.PaymentR\bpayments2\xf1\x01\n" +
+	"\bpayments\x18\x01 \x03(\v2\x10.payment.PaymentR\bpayments\"\x94\x01\n" +
+	"\x14VerifyPaymentRequest\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12.\n" +
+	"\x13razorpay_payment_id\x18\x02 \x01(\tR\x11razorpayPaymentId\x12-\n" +
+	"\x12razorpay_signature\x18\x03 \x01(\tR\x11razorpaySignature\"i\n" +
+	"\x15VerifyPaymentResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12\x19\n" +
+	"\border_id\x18\x03 \x01(\x05R\aorderId\"3\n" +
+	"\x12FailPaymentRequest\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x01 \x01(\x05R\tpaymentId\"g\n" +
+	"\x13FailPaymentResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12\x19\n" +
+	"\border_id\x18\x03 \x01(\x05R\aorderId2\x8b\x03\n" +
 	"\x0ePaymentService\x12N\n" +
 	"\rCreatePayment\x12\x1d.payment.CreatePaymentRequest\x1a\x1e.payment.CreatePaymentResponse\x12E\n" +
 	"\n" +
 	"GetPayment\x12\x1a.payment.GetPaymentRequest\x1a\x1b.payment.GetPaymentResponse\x12H\n" +
-	"\vGetPayments\x12\x1b.payment.GetPaymentsRequest\x1a\x1c.payment.GetPaymentsResponseB)Z'github/Sab-429/kitchen/protobuf;paymentb\x06proto3"
+	"\vGetPayments\x12\x1b.payment.GetPaymentsRequest\x1a\x1c.payment.GetPaymentsResponse\x12N\n" +
+	"\rVerifyPayment\x12\x1d.payment.VerifyPaymentRequest\x1a\x1e.payment.VerifyPaymentResponse\x12H\n" +
+	"\vFailPayment\x12\x1b.payment.FailPaymentRequest\x1a\x1c.payment.FailPaymentResponseBFZDgithub.com/Sab-429/kitchen/services/common/genProto/payments;paymentb\x06proto3"
 
 var (
 	file_payment_proto_rawDescOnce sync.Once
@@ -470,7 +714,7 @@ func file_payment_proto_rawDescGZIP() []byte {
 	return file_payment_proto_rawDescData
 }
 
-var file_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_payment_proto_goTypes = []any{
 	(*Payment)(nil),               // 0: payment.Payment
 	(*CreatePaymentRequest)(nil),  // 1: payment.CreatePaymentRequest
@@ -479,21 +723,29 @@ var file_payment_proto_goTypes = []any{
 	(*GetPaymentResponse)(nil),    // 4: payment.GetPaymentResponse
 	(*GetPaymentsRequest)(nil),    // 5: payment.GetPaymentsRequest
 	(*GetPaymentsResponse)(nil),   // 6: payment.GetPaymentsResponse
+	(*VerifyPaymentRequest)(nil),  // 7: payment.VerifyPaymentRequest
+	(*VerifyPaymentResponse)(nil), // 8: payment.VerifyPaymentResponse
+	(*FailPaymentRequest)(nil),    // 9: payment.FailPaymentRequest
+	(*FailPaymentResponse)(nil),   // 10: payment.FailPaymentResponse
 }
 var file_payment_proto_depIdxs = []int32{
-	0, // 0: payment.GetPaymentResponse.payment:type_name -> payment.Payment
-	0, // 1: payment.GetPaymentsResponse.payments:type_name -> payment.Payment
-	1, // 2: payment.PaymentService.CreatePayment:input_type -> payment.CreatePaymentRequest
-	3, // 3: payment.PaymentService.GetPayment:input_type -> payment.GetPaymentRequest
-	5, // 4: payment.PaymentService.GetPayments:input_type -> payment.GetPaymentsRequest
-	2, // 5: payment.PaymentService.CreatePayment:output_type -> payment.CreatePaymentResponse
-	4, // 6: payment.PaymentService.GetPayment:output_type -> payment.GetPaymentResponse
-	6, // 7: payment.PaymentService.GetPayments:output_type -> payment.GetPaymentsResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0,  // 0: payment.GetPaymentResponse.payment:type_name -> payment.Payment
+	0,  // 1: payment.GetPaymentsResponse.payments:type_name -> payment.Payment
+	1,  // 2: payment.PaymentService.CreatePayment:input_type -> payment.CreatePaymentRequest
+	3,  // 3: payment.PaymentService.GetPayment:input_type -> payment.GetPaymentRequest
+	5,  // 4: payment.PaymentService.GetPayments:input_type -> payment.GetPaymentsRequest
+	7,  // 5: payment.PaymentService.VerifyPayment:input_type -> payment.VerifyPaymentRequest
+	9,  // 6: payment.PaymentService.FailPayment:input_type -> payment.FailPaymentRequest
+	2,  // 7: payment.PaymentService.CreatePayment:output_type -> payment.CreatePaymentResponse
+	4,  // 8: payment.PaymentService.GetPayment:output_type -> payment.GetPaymentResponse
+	6,  // 9: payment.PaymentService.GetPayments:output_type -> payment.GetPaymentsResponse
+	8,  // 10: payment.PaymentService.VerifyPayment:output_type -> payment.VerifyPaymentResponse
+	10, // 11: payment.PaymentService.FailPayment:output_type -> payment.FailPaymentResponse
+	7,  // [7:12] is the sub-list for method output_type
+	2,  // [2:7] is the sub-list for method input_type
+	2,  // [2:2] is the sub-list for extension type_name
+	2,  // [2:2] is the sub-list for extension extendee
+	0,  // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_payment_proto_init() }
@@ -507,7 +759,7 @@ func file_payment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payment_proto_rawDesc), len(file_payment_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

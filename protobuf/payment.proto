@@ -2,22 +2,22 @@ syntax = "proto3";
 
 package payment;
 
-
-option go_package = "github/Sab-429/kitchen/protobuf;payment";
+option go_package = "github.com/Sab-429/kitchen/services/common/genProto/payments;payment";
 
 service PaymentService {
     rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse);
     rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
     rpc GetPayments(GetPaymentsRequest) returns (GetPaymentsResponse);
+    rpc VerifyPayment(VerifyPaymentRequest) returns (VerifyPaymentResponse);
+    rpc FailPayment(FailPaymentRequest) returns (FailPaymentResponse);
 }
-
 
 message Payment {
     int32 payment_id = 1;
     int32 order_id = 2;
     int32 customer_id = 3;
     double amount = 4;
-    string payment_method =5;
+    string payment_method = 5;
     string status = 6;
     string transaction_id = 7;
     int64 amount_poisa = 8;
@@ -50,4 +50,26 @@ message GetPaymentsRequest {
 
 message GetPaymentsResponse {
     repeated Payment payments = 1;
+}
+
+message VerifyPaymentRequest {
+    int32 payment_id = 1;
+    string razorpay_payment_id = 2;
+    string razorpay_signature = 3;
+}
+
+message VerifyPaymentResponse {
+    string status = 1;
+    int32 payment_id = 2;
+    int32 order_id = 3;
+}
+
+message FailPaymentRequest {
+    int32 payment_id = 1;
+}
+
+message FailPaymentResponse {
+    string status = 1;
+    int32 payment_id = 2;
+    int32 order_id = 3;
 }

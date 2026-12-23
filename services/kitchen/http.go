@@ -45,16 +45,17 @@ func (s *httpServer) Run() error {
 			return
 		}
 
-		log.Printf("POST /orders customerId=%d productId=%d quantity=%d",
-			req.CustomerId, req.ProductId, req.Quantity)
+		log.Printf("POST /orders customerId=%d productId=%d quantity=%d amountPoisa=%d",
+			req.CustomerId, req.ProductId, req.Quantity, req.AmountPoisa)
 
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
 
 		res, err := c.CreateOrder(ctx, &orders.CreateOrderRequest{
-			CustomerId: req.CustomerId,
-			ProductId:  req.ProductId,
-			Quantity:   req.Quantity,
+			CustomerId:  req.CustomerId,
+			ProductId:   req.ProductId,
+			Quantity:    req.Quantity,
+			AmountPoisa: req.AmountPoisa,
 		})
 
 		if err != nil {

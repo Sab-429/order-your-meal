@@ -41,6 +41,7 @@ func (s *InventoryService) InitSchema(ctx context.Context) error {
 			product_id        BIGINT PRIMARY KEY,
 			total_quantity    BIGINT NOT NULL DEFAULT 0 CHECK (total_quantity >= 0),
 			reserved_quantity BIGINT NOT NULL DEFAULT 0 CHECK (reserved_quantity >= 0),
+			price_poisa       BIGINT NOT NULL DEFAULT 0,
 			updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
 
@@ -68,7 +69,7 @@ func (s *InventoryService) InitSchema(ctx context.Context) error {
 }
 
 // AddStock adds quantity to a product's stock (creates the stock row if absent).
-func (s *InventoryService) AddStock(ctx context.Context, productId int64, quantity int64) (*types.Stock, error) {
+func (s *InventoryService) AddStock(ctx context.Context, productId int64, quantity int64, pricePoisa int64) (*types.Stock, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -87,16 +88,17 @@ func (s *InventoryService) AddStock(ctx context.Context, productId int64, quanti
 
 	// Lock the stock row (or insert if missing) to prevent concurrent double-adds.
 	const upsert = `
-		INSERT INTO stocks (product_id, total_quantity, reserved_quantity, updated_at)
-		VALUES ($1, $2, 0, NOW())
+		INSERT INTO stocks (product_id, total_quantity, reserved_quantity, price_poisa, updated_at)
+		VALUES ($1, $2, 0, $3, NOW())
 		ON CONFLICT (product_id) DO UPDATE
 			SET total_quantity = stocks.total_quantity + $2,
+			    price_poisa = COALESCE(NULLIF(stocks.price_poisa, 0), $3),
 			    updated_at = NOW()
-		RETURNING product_id, total_quantity, reserved_quantity
+		RETURNING product_id, total_quantity, reserved_quantity, price_poisa
 	`
 	var stock types.Stock
-	if err := tx.QueryRowContext(ctx, upsert, productId, quantity).Scan(
-		&stock.ProductId, &stock.TotalQuantity, &stock.ReservedQuantity,
+	if err := tx.QueryRowContext(ctx, upsert, productId, quantity, pricePoisa).Scan(
+		&stock.ProductId, &stock.TotalQuantity, &stock.ReservedQuantity, &stock.PricePoisa,
 	); err != nil {
 		return nil, fmt.Errorf("add stock: %w", err)
 	}
@@ -104,8 +106,8 @@ func (s *InventoryService) AddStock(ctx context.Context, productId int64, quanti
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit add stock: %w", err)
 	}
-	log.Printf("added stock product_id=%d quantity=%d total=%d reserved=%d",
-		productId, quantity, stock.TotalQuantity, stock.ReservedQuantity)
+	log.Printf("added stock product_id=%d quantity=%d total=%d reserved=%d price_poisa=%d",
+		productId, quantity, stock.TotalQuantity, stock.ReservedQuantity, stock.PricePoisa)
 	return &stock, nil
 }
 
@@ -119,13 +121,13 @@ func (s *InventoryService) GetStock(ctx context.Context, productID int64) (*type
 	}
 
 	const q = `
-		SELECT product_id, total_quantity, reserved_quantity
+		SELECT product_id, total_quantity, reserved_quantity, price_poisa
 		FROM stocks
 		WHERE product_id = $1
 	`
 	var stock types.Stock
 	if err := s.db.QueryRowContext(ctx, q, productID).Scan(
-		&stock.ProductId, &stock.TotalQuantity, &stock.ReservedQuantity,
+		&stock.ProductId, &stock.TotalQuantity, &stock.ReservedQuantity, &stock.PricePoisa,
 	); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrStockNotFound
@@ -133,6 +135,30 @@ func (s *InventoryService) GetStock(ctx context.Context, productID int64) (*type
 		return nil, fmt.Errorf("get stock: %w", err)
 	}
 	return &stock, nil
+}
+
+// GetProductPrice returns the price of a product in poisa.
+func (s *InventoryService) GetProductPrice(ctx context.Context, productID int64) (int64, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	if productID <= 0 {
+		return 0, ErrInvalidProductID
+	}
+
+	const q = `
+		SELECT price_poisa
+		FROM stocks
+		WHERE product_id = $1
+	`
+	var pricePoisa int64
+	if err := s.db.QueryRowContext(ctx, q, productID).Scan(&pricePoisa); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, ErrStockNotFound
+		}
+		return 0, fmt.Errorf("get product price: %w", err)
+	}
+	return pricePoisa, nil
 }
 
 // ReserveStock atomically reserves stock for one or more products within a transaction.

@@ -1,22 +1,13 @@
 syntax = "proto3";
 package order;
 
-//Import path: github.com/Sab-429/kitchen/protobuf;
-//module path from go.mod (github.com/Sab-429/kitchen).
-//The go_package option format is: "import_path;package_name"
-//import_path tells protoc where to generate the Go files
-//package name is order
-//package_name is the Go package name that will be used in the generated code
 option go_package = "github.com/Sab-429/kitchen/protobuf;order";
 
-//- import_path tells protoc where to generate the Go files
-//- package_name is the Go package name that will be used in the generated code
-//command to generate both Go protocol buffer plugin, gRPC stubs
-//protoc --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative protobuf/order.proto
 service OrdersService {
     rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
     rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
     rpc GetOrders(GetOrdersRequest) returns (GetOrdersResponse);
+    rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (UpdateOrderStatusResponse);
 }
 
 message Order {
@@ -32,6 +23,7 @@ message CreateOrderRequest {
     int32 customer_id = 1;
     int32 product_id = 2;
     int32 quantity = 3;
+    int64 amount_poisa = 4;
 }
 
 message CreateOrderResponse {
@@ -53,4 +45,15 @@ message GetOrdersRequest {
 
 message GetOrdersResponse {
     repeated Order orders = 1;
+}
+
+message UpdateOrderStatusRequest {
+    int32 order_id = 1;
+    string status = 2;
+    int32 payment_id = 3;
+}
+
+message UpdateOrderStatusResponse {
+    string status = 1;
+    int32 order_id = 2;
 }

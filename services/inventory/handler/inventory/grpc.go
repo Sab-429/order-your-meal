@@ -23,15 +23,16 @@ func NewInventoryHandler(inventoryService *service.InventoryService) *InventoryH
 
 func (h *InventoryHandler) AddStock(ctx context.Context, req *pb.AddStockRequest,) (*pb.AddStockResponse, error) {
 
-	stock, err := h.service.AddStock(ctx, req.GetProductId(), req.GetQuantity())
+	stock, err := h.service.AddStock(ctx, req.GetProductId(), req.GetQuantity(), req.GetPricePoisa())
 
 	if err != nil {
 		return nil, mapError(err)
 	}
 	return &pb.AddStockResponse{
-		ProductId: stock.ProductId,
+		ProductId:     stock.ProductId,
 		TotalQuantity: stock.TotalQuantity,
 		AvailableQuantity: stock.AvailableQuantity(),
+		PricePoisa:    stock.PricePoisa,
 	}, nil
 }
 
@@ -44,10 +45,24 @@ func (h *InventoryHandler) GetStock(ctx context.Context, req *pb.GetStockRequest
 	}
 
 	return &pb.GetStockResponse{
-		ProductId: stock.ProductId,
-		TotalQuantity: stock.TotalQuantity,
-		ReservedQuantity: stock.TotalQuantity,
+		ProductId:         stock.ProductId,
+		TotalQuantity:     stock.TotalQuantity,
+		ReservedQuantity:  stock.TotalQuantity,
 		AvailableQuantity: stock.AvailableQuantity(),
+		PricePoisa:        stock.PricePoisa,
+	}, nil
+}
+
+func (h *InventoryHandler) GetProductPrice(ctx context.Context, req *pb.GetProductPriceRequest,) (*pb.GetProductPriceResponse, error) {
+
+	pricePoisa, err := h.service.GetProductPrice(ctx, req.GetProductId())
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return &pb.GetProductPriceResponse{
+		ProductId:  req.GetProductId(),
+		PricePoisa: pricePoisa,
 	}, nil
 }
 

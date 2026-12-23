@@ -30,9 +30,8 @@ func NewOrderClient(address string) (*OrderClient, error) {
 }
 
 func (c *OrderClient) GetOrder(ctx context.Context, orderID int32,) (*orders.Order, error) {
-
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
-    defer cancel()
+	defer cancel()
 
 	res, err := c.client.GetOrder(ctx, &orders.GetOrderRequest{
 		OrderId: orderID,
@@ -43,6 +42,19 @@ func (c *OrderClient) GetOrder(ctx context.Context, orderID int32,) (*orders.Ord
 
 	return res.GetOrder(), nil
 }
+
+func (c *OrderClient) UpdateOrderStatus(ctx context.Context, orderID int32, status string, paymentID int32) error {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+
+	_, err := c.client.UpdateOrderStatus(ctx, &orders.UpdateOrderStatusRequest{
+		OrderId:   orderID,
+		Status:    status,
+		PaymentId: paymentID,
+	})
+	return err
+}
+
 func (c *OrderClient) Close() error {
-    return c.conn.Close()
+	return c.conn.Close()
 }

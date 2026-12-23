@@ -7,7 +7,6 @@ import (
 	"github.com/Sab-429/kitchen/services/orders/types"
 )
 
-
 type OrdersgRPCHandler struct {
 	ordersService types.OrderService
 	orders.UnimplementedOrdersServiceServer
@@ -22,9 +21,10 @@ func NewgRPCOrdersService(grpc *grpc.Server, ordersService types.OrderService) {
 
 func (h *OrdersgRPCHandler) CreateOrder(ctx context.Context, req *orders.CreateOrderRequest) (*orders.CreateOrderResponse, error) {
 	order := &orders.Order{
-		CustomerId: req.CustomerId,
-		ProductId:  req.ProductId,
-		Quantity:   req.Quantity,
+		CustomerId:  req.CustomerId,
+		ProductId:   req.ProductId,
+		Quantity:    req.Quantity,
+		AmountPoisa: req.AmountPoisa,
 	}
 	err := h.ordersService.CreateOrder(ctx, order)
 	if err != nil {
@@ -51,4 +51,15 @@ func (h *OrdersgRPCHandler) GetOrders(ctx context.Context, req *orders.GetOrders
 		return nil, err
 	}
 	return &orders.GetOrdersResponse{Orders: result}, nil
+}
+
+func (h *OrdersgRPCHandler) UpdateOrderStatus(ctx context.Context, req *orders.UpdateOrderStatusRequest) (*orders.UpdateOrderStatusResponse, error) {
+	err := h.ordersService.UpdateOrderStatus(ctx, req.OrderId, req.Status, req.PaymentId)
+	if err != nil {
+		return nil, err
+	}
+	return &orders.UpdateOrderStatusResponse{
+		Status:  req.Status,
+		OrderId: req.OrderId,
+	}, nil
 }

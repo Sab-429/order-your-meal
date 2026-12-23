@@ -15,6 +15,10 @@ func main() {
 	_ = godotenv.Load()
 
 	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		log.Fatal("DATABASE_URL is not set. Define it in .env or your environment.")
+	}
+
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
 		log.Fatalf("failed to open database: %v", err)

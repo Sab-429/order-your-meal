@@ -9,21 +9,22 @@ import (
 	"sync"
 
 	orders "github.com/Sab-429/kitchen/services/common/genProto/orders"
+	"github.com/Sab-429/kitchen/services/orders/client"
 )
-
-// OrderService persists orders in a PostgreSQL database (e.g. Neon).
-type OrderService struct {
-	mu   sync.RWMutex
-	db   *sql.DB
-	stmt map[string]*sql.Stmt
-}
 
 var (
 	ErrOrderNotFound = errors.New("order not found")
 )
 
-func NewOrderService(db *sql.DB) *OrderService {
-	return &OrderService{db: db}
+// OrderService persists orders in a PostgreSQL database (e.g. Neon).
+type OrderService struct {
+	mu           sync.RWMutex
+	db           *sql.DB
+	inventoryCli *client.InventoryClient
+}
+
+func NewOrderService(db *sql.DB, inventoryCli *client.InventoryClient) *OrderService {
+	return &OrderService{db: db, inventoryCli: inventoryCli}
 }
 
 // InitSchema creates the orders table if it does not already exist.
@@ -40,6 +41,8 @@ func (s *OrderService) InitSchema(ctx context.Context) error {
 			created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
 		CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id);
+		CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+		CREATE INDEX IF NOT EXISTS idx_orders_payment_id ON orders(payment_id);
 	`
 	if _, err := s.db.ExecContext(ctx, q); err != nil {
 		return fmt.Errorf("init schema: %w", err)
@@ -47,6 +50,8 @@ func (s *OrderService) InitSchema(ctx context.Context) error {
 	return nil
 }
 
+// CreateOrder creates an order with auto-calculated amount (quantity * product price)
+// and reserves stock atomically. Order starts in PENDING state.
 func (s *OrderService) CreateOrder(ctx context.Context, order *orders.Order) error {
 	if order == nil {
 		return errors.New("order cannot be nil")
@@ -61,6 +66,22 @@ func (s *OrderService) CreateOrder(ctx context.Context, order *orders.Order) err
 		return errors.New("quantity must be positive")
 	}
 
+	// Auto-calculate amount from product price
+	pricePoisa, err := s.inventoryCli.GetProductPrice(ctx, int64(order.ProductId))
+	if err != nil {
+		return fmt.Errorf("failed to get product price: %w", err)
+	}
+	if pricePoisa <= 0 {
+		return fmt.Errorf("product %d has no price configured", order.ProductId)
+	}
+
+	amountPoisa := int64(order.Quantity) * pricePoisa
+
+	// Default status to PENDING
+	order.Status = "PENDING"
+	order.AmountPoisa = amountPoisa
+
+	// Insert order first to get order_id
 	const q = `
 		INSERT INTO orders (customer_id, product_id, quantity, status, amount_poisa, payment_id)
 		VALUES ($1, $2, $3, $4, $5, $6)
@@ -80,7 +101,23 @@ func (s *OrderService) CreateOrder(ctx context.Context, order *orders.Order) err
 		return fmt.Errorf("create order: %w", err)
 	}
 	order.OrderId = id
-	log.Printf("created order order_id=%d customer_id=%d product_id=%d quantity=%d", id, order.CustomerId, order.ProductId, order.Quantity)
+
+	// Reserve stock for this order
+	reservationID := fmt.Sprintf("res_%d", order.OrderId)
+	items := map[int64]int64{
+		int64(order.ProductId): int64(order.Quantity),
+	}
+	if err := s.inventoryCli.ReserveStock(ctx, reservationID, int64(order.OrderId), items); err != nil {
+		// Stock reservation failed — mark order as FAILED
+		_, updateErr := s.db.ExecContext(ctx, `UPDATE orders SET status = $1 WHERE order_id = $2`, "FAILED", order.OrderId)
+		if updateErr != nil {
+			log.Printf("failed to update order status to FAILED after stock reservation error: %v", updateErr)
+		}
+		return fmt.Errorf("stock reservation failed: %w", err)
+	}
+
+	log.Printf("created order order_id=%d customer_id=%d product_id=%d quantity=%d amount_poisa=%d status=PENDING stock_reserved=%s",
+		id, order.CustomerId, order.ProductId, order.Quantity, amountPoisa, reservationID)
 	return nil
 }
 
@@ -148,6 +185,25 @@ func (s *OrderService) GetOrders(ctx context.Context, CustomerID int32) ([]*orde
 		result = []*orders.Order{}
 	}
 	return result, nil
+}
+
+// UpdateOrderStatus updates the order status and optional payment_id.
+func (s *OrderService) UpdateOrderStatus(ctx context.Context, orderID int32, status string, paymentID int32) error {
+	const q = `
+		UPDATE orders
+		SET status = $1, payment_id = $2
+		WHERE order_id = $3
+	`
+	result, err := s.db.ExecContext(ctx, q, status, paymentID, orderID)
+	if err != nil {
+		return fmt.Errorf("update order status: %w", err)
+	}
+	rows, _ := result.RowsAffected()
+	if rows == 0 {
+		return ErrOrderNotFound
+	}
+	log.Printf("updated order order_id=%d status=%s payment_id=%d", orderID, status, paymentID)
+	return nil
 }
 
 // Close releases database resources.

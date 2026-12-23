@@ -118,6 +118,7 @@ type CreateOrderRequest struct {
 	CustomerId    int32                  `protobuf:"varint,1,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	ProductId     int32                  `protobuf:"varint,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
 	Quantity      int32                  `protobuf:"varint,3,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	AmountPoisa   int64                  `protobuf:"varint,4,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -169,6 +170,13 @@ func (x *CreateOrderRequest) GetProductId() int32 {
 func (x *CreateOrderRequest) GetQuantity() int32 {
 	if x != nil {
 		return x.Quantity
+	}
+	return 0
+}
+
+func (x *CreateOrderRequest) GetAmountPoisa() int64 {
+	if x != nil {
+		return x.AmountPoisa
 	}
 	return 0
 }
@@ -401,6 +409,118 @@ func (x *GetOrdersResponse) GetOrders() []*Order {
 	return nil
 }
 
+type UpdateOrderStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	PaymentId     int32                  `protobuf:"varint,3,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateOrderStatusRequest) Reset() {
+	*x = UpdateOrderStatusRequest{}
+	mi := &file_order_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateOrderStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateOrderStatusRequest) ProtoMessage() {}
+
+func (x *UpdateOrderStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_order_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateOrderStatusRequest.ProtoReflect.Descriptor instead.
+func (*UpdateOrderStatusRequest) Descriptor() ([]byte, []int) {
+	return file_order_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UpdateOrderStatusRequest) GetOrderId() int32 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+func (x *UpdateOrderStatusRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *UpdateOrderStatusRequest) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
+	}
+	return 0
+}
+
+type UpdateOrderStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	OrderId       int32                  `protobuf:"varint,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateOrderStatusResponse) Reset() {
+	*x = UpdateOrderStatusResponse{}
+	mi := &file_order_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateOrderStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateOrderStatusResponse) ProtoMessage() {}
+
+func (x *UpdateOrderStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_order_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateOrderStatusResponse.ProtoReflect.Descriptor instead.
+func (*UpdateOrderStatusResponse) Descriptor() ([]byte, []int) {
+	return file_order_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *UpdateOrderStatusResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *UpdateOrderStatusResponse) GetOrderId() int32 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
 var File_order_proto protoreflect.FileDescriptor
 
 const file_order_proto_rawDesc = "" +
@@ -416,13 +536,14 @@ const file_order_proto_rawDesc = "" +
 	"\x06status\x18\x05 \x01(\tR\x06status\x12!\n" +
 	"\famount_poisa\x18\x06 \x01(\x03R\vamountPoisa\x12\x1d\n" +
 	"\n" +
-	"payment_id\x18\a \x01(\x05R\tpaymentId\"p\n" +
+	"payment_id\x18\a \x01(\x05R\tpaymentId\"\x93\x01\n" +
 	"\x12CreateOrderRequest\x12\x1f\n" +
 	"\vcustomer_id\x18\x01 \x01(\x05R\n" +
 	"customerId\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x02 \x01(\x05R\tproductId\x12\x1a\n" +
-	"\bquantity\x18\x03 \x01(\x05R\bquantity\"H\n" +
+	"\bquantity\x18\x03 \x01(\x05R\bquantity\x12!\n" +
+	"\famount_poisa\x18\x04 \x01(\x03R\vamountPoisa\"H\n" +
 	"\x13CreateOrderResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\x05R\aorderId\",\n" +
@@ -434,11 +555,20 @@ const file_order_proto_rawDesc = "" +
 	"\vcustomer_id\x18\x01 \x01(\x05R\n" +
 	"customerId\"9\n" +
 	"\x11GetOrdersResponse\x12$\n" +
-	"\x06orders\x18\x01 \x03(\v2\f.order.OrderR\x06orders2\xd2\x01\n" +
+	"\x06orders\x18\x01 \x03(\v2\f.order.OrderR\x06orders\"l\n" +
+	"\x18UpdateOrderStatusRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\x05R\aorderId\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x03 \x01(\x05R\tpaymentId\"N\n" +
+	"\x19UpdateOrderStatusResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
+	"\border_id\x18\x02 \x01(\x05R\aorderId2\xaa\x02\n" +
 	"\rOrdersService\x12D\n" +
 	"\vCreateOrder\x12\x19.order.CreateOrderRequest\x1a\x1a.order.CreateOrderResponse\x12;\n" +
 	"\bGetOrder\x12\x16.order.GetOrderRequest\x1a\x17.order.GetOrderResponse\x12>\n" +
-	"\tGetOrders\x12\x17.order.GetOrdersRequest\x1a\x18.order.GetOrdersResponseB+Z)github.com/Sab-429/kitchen/protobuf;orderb\x06proto3"
+	"\tGetOrders\x12\x17.order.GetOrdersRequest\x1a\x18.order.GetOrdersResponse\x12V\n" +
+	"\x11UpdateOrderStatus\x12\x1f.order.UpdateOrderStatusRequest\x1a .order.UpdateOrderStatusResponseB+Z)github.com/Sab-429/kitchen/protobuf;orderb\x06proto3"
 
 var (
 	file_order_proto_rawDescOnce sync.Once
@@ -452,15 +582,17 @@ func file_order_proto_rawDescGZIP() []byte {
 	return file_order_proto_rawDescData
 }
 
-var file_order_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_order_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_order_proto_goTypes = []any{
-	(*Order)(nil),               // 0: order.Order
-	(*CreateOrderRequest)(nil),  // 1: order.CreateOrderRequest
-	(*CreateOrderResponse)(nil), // 2: order.CreateOrderResponse
-	(*GetOrderRequest)(nil),     // 3: order.GetOrderRequest
-	(*GetOrderResponse)(nil),    // 4: order.GetOrderResponse
-	(*GetOrdersRequest)(nil),    // 5: order.GetOrdersRequest
-	(*GetOrdersResponse)(nil),   // 6: order.GetOrdersResponse
+	(*Order)(nil),                     // 0: order.Order
+	(*CreateOrderRequest)(nil),        // 1: order.CreateOrderRequest
+	(*CreateOrderResponse)(nil),       // 2: order.CreateOrderResponse
+	(*GetOrderRequest)(nil),           // 3: order.GetOrderRequest
+	(*GetOrderResponse)(nil),          // 4: order.GetOrderResponse
+	(*GetOrdersRequest)(nil),          // 5: order.GetOrdersRequest
+	(*GetOrdersResponse)(nil),         // 6: order.GetOrdersResponse
+	(*UpdateOrderStatusRequest)(nil),  // 7: order.UpdateOrderStatusRequest
+	(*UpdateOrderStatusResponse)(nil), // 8: order.UpdateOrderStatusResponse
 }
 var file_order_proto_depIdxs = []int32{
 	0, // 0: order.GetOrderResponse.order:type_name -> order.Order
@@ -468,11 +600,13 @@ var file_order_proto_depIdxs = []int32{
 	1, // 2: order.OrdersService.CreateOrder:input_type -> order.CreateOrderRequest
 	3, // 3: order.OrdersService.GetOrder:input_type -> order.GetOrderRequest
 	5, // 4: order.OrdersService.GetOrders:input_type -> order.GetOrdersRequest
-	2, // 5: order.OrdersService.CreateOrder:output_type -> order.CreateOrderResponse
-	4, // 6: order.OrdersService.GetOrder:output_type -> order.GetOrderResponse
-	6, // 7: order.OrdersService.GetOrders:output_type -> order.GetOrdersResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
+	7, // 5: order.OrdersService.UpdateOrderStatus:input_type -> order.UpdateOrderStatusRequest
+	2, // 6: order.OrdersService.CreateOrder:output_type -> order.CreateOrderResponse
+	4, // 7: order.OrdersService.GetOrder:output_type -> order.GetOrderResponse
+	6, // 8: order.OrdersService.GetOrders:output_type -> order.GetOrdersResponse
+	8, // 9: order.OrdersService.UpdateOrderStatus:output_type -> order.UpdateOrderStatusResponse
+	6, // [6:10] is the sub-list for method output_type
+	2, // [2:6] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name
 	2, // [2:2] is the sub-list for extension extendee
 	0, // [0:2] is the sub-list for field type_name
@@ -489,7 +623,7 @@ func file_order_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_order_proto_rawDesc), len(file_order_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -8,16 +8,18 @@ import (
 
 	handler "github.com/Sab-429/kitchen/services/orders/handler/orders"
 	"github.com/Sab-429/kitchen/services/orders/service"
+	"github.com/Sab-429/kitchen/services/orders/client"
 	"google.golang.org/grpc"
 )
 
 type gRPCServer struct {
-	addr string
-	db   *sql.DB
+	addr           string
+	db             *sql.DB
+	inventoryCli   *client.InventoryClient
 }
 
-func NewgRPCServer(addr string, db *sql.DB) *gRPCServer {
-	return &gRPCServer{addr: addr, db: db}
+func NewgRPCServer(addr string, db *sql.DB, inventoryCli *client.InventoryClient) *gRPCServer {
+	return &gRPCServer{addr: addr, db: db, inventoryCli: inventoryCli}
 }
 
 func (s *gRPCServer) Run() error {
@@ -27,8 +29,7 @@ func (s *gRPCServer) Run() error {
 	}
 	gRPCServer := grpc.NewServer()
 
-	// register GRPC services
-	orderService := service.NewOrderService(s.db)
+	orderService := service.NewOrderService(s.db, s.inventoryCli)
 	if err := orderService.InitSchema(context.Background()); err != nil {
 		return err
 	}

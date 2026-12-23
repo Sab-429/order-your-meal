@@ -4,6 +4,7 @@ type Stock struct {
 	ProductId        int64
 	TotalQuantity    int64
 	ReservedQuantity int64
+	PricePoisa       int64
 }
 
 func (s *Stock) AvailableQuantity() int64 {

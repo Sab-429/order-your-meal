@@ -5,8 +5,10 @@ import (
 	"database/sql"
 	"log"
 	"net"
+	"os"
 
 	handler "github.com/Sab-429/kitchen/services/payment/handler/payments"
+	invclient "github.com/Sab-429/kitchen/services/orders/client"
 	"github.com/Sab-429/kitchen/services/payment/client"
 	"github.com/Sab-429/kitchen/services/payment/service"
 	"google.golang.org/grpc"
@@ -35,8 +37,23 @@ func (s *gRPCServer) Run() error {
 	}
 	defer orderClient.Close()
 
+	// Wire the inventory client so payment can confirm/release stock.
+	inventoryCli, err := invclient.NewInventoryClient("localhost:50053")
+	if err != nil {
+		log.Fatalf("failed to create inventory client: %v", err)
+	}
+	defer inventoryCli.Close()
+
+	razorpayKeyID := os.Getenv("RAZORPAY_KEY_ID")
+	razorpayKeySecret := os.Getenv("RAZORPAY_KEY_SECRET")
+	if razorpayKeyID == "" || razorpayKeySecret == "" {
+		log.Printf("WARNING: Razorpay keys not set. Using test-mode defaults.")
+		razorpayKeyID = "rzp_test_default"
+		razorpayKeySecret = "test_secret_default"
+	}
+
 	// register GRPC services
-	paymentService := service.NewPaymentService(s.db, orderClient)
+	paymentService := service.NewPaymentService(s.db, orderClient, inventoryCli, razorpayKeyID, razorpayKeySecret)
 	if err := paymentService.InitSchema(context.Background()); err != nil {
 		log.Fatalf("failed to init schema: %v", err)
 	}

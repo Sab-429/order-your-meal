@@ -19,11 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	InventoryService_AddStock_FullMethodName     = "/inventory.InventoryService/AddStock"
-	InventoryService_GetStock_FullMethodName     = "/inventory.InventoryService/GetStock"
-	InventoryService_ReserveStock_FullMethodName = "/inventory.InventoryService/ReserveStock"
-	InventoryService_ReleaseStock_FullMethodName = "/inventory.InventoryService/ReleaseStock"
-	InventoryService_ConfirmStock_FullMethodName = "/inventory.InventoryService/ConfirmStock"
+	InventoryService_AddStock_FullMethodName        = "/inventory.InventoryService/AddStock"
+	InventoryService_GetStock_FullMethodName        = "/inventory.InventoryService/GetStock"
+	InventoryService_GetProductPrice_FullMethodName = "/inventory.InventoryService/GetProductPrice"
+	InventoryService_ReserveStock_FullMethodName    = "/inventory.InventoryService/ReserveStock"
+	InventoryService_ReleaseStock_FullMethodName    = "/inventory.InventoryService/ReleaseStock"
+	InventoryService_ConfirmStock_FullMethodName    = "/inventory.InventoryService/ConfirmStock"
 )
 
 // InventoryServiceClient is the client API for InventoryService service.
@@ -32,6 +33,7 @@ const (
 type InventoryServiceClient interface {
 	AddStock(ctx context.Context, in *AddStockRequest, opts ...grpc.CallOption) (*AddStockResponse, error)
 	GetStock(ctx context.Context, in *GetStockRequest, opts ...grpc.CallOption) (*GetStockResponse, error)
+	GetProductPrice(ctx context.Context, in *GetProductPriceRequest, opts ...grpc.CallOption) (*GetProductPriceResponse, error)
 	ReserveStock(ctx context.Context, in *ReserveStockRequest, opts ...grpc.CallOption) (*ReserveStockResponse, error)
 	ReleaseStock(ctx context.Context, in *ReleaseStockRequest, opts ...grpc.CallOption) (*ReleaseStockResponse, error)
 	ConfirmStock(ctx context.Context, in *ConfirmStockRequest, opts ...grpc.CallOption) (*ConfirmStockResponse, error)
@@ -59,6 +61,16 @@ func (c *inventoryServiceClient) GetStock(ctx context.Context, in *GetStockReque
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetStockResponse)
 	err := c.cc.Invoke(ctx, InventoryService_GetStock_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inventoryServiceClient) GetProductPrice(ctx context.Context, in *GetProductPriceRequest, opts ...grpc.CallOption) (*GetProductPriceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetProductPriceResponse)
+	err := c.cc.Invoke(ctx, InventoryService_GetProductPrice_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -101,6 +113,7 @@ func (c *inventoryServiceClient) ConfirmStock(ctx context.Context, in *ConfirmSt
 type InventoryServiceServer interface {
 	AddStock(context.Context, *AddStockRequest) (*AddStockResponse, error)
 	GetStock(context.Context, *GetStockRequest) (*GetStockResponse, error)
+	GetProductPrice(context.Context, *GetProductPriceRequest) (*GetProductPriceResponse, error)
 	ReserveStock(context.Context, *ReserveStockRequest) (*ReserveStockResponse, error)
 	ReleaseStock(context.Context, *ReleaseStockRequest) (*ReleaseStockResponse, error)
 	ConfirmStock(context.Context, *ConfirmStockRequest) (*ConfirmStockResponse, error)
@@ -119,6 +132,9 @@ func (UnimplementedInventoryServiceServer) AddStock(context.Context, *AddStockRe
 }
 func (UnimplementedInventoryServiceServer) GetStock(context.Context, *GetStockRequest) (*GetStockResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetStock not implemented")
+}
+func (UnimplementedInventoryServiceServer) GetProductPrice(context.Context, *GetProductPriceRequest) (*GetProductPriceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetProductPrice not implemented")
 }
 func (UnimplementedInventoryServiceServer) ReserveStock(context.Context, *ReserveStockRequest) (*ReserveStockResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReserveStock not implemented")
@@ -182,6 +198,24 @@ func _InventoryService_GetStock_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(InventoryServiceServer).GetStock(ctx, req.(*GetStockRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InventoryService_GetProductPrice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetProductPriceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InventoryServiceServer).GetProductPrice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InventoryService_GetProductPrice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InventoryServiceServer).GetProductPrice(ctx, req.(*GetProductPriceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -254,6 +288,10 @@ var InventoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetStock",
 			Handler:    _InventoryService_GetStock_Handler,
+		},
+		{
+			MethodName: "GetProductPrice",
+			Handler:    _InventoryService_GetProductPrice_Handler,
 		},
 		{
 			MethodName: "ReserveStock",

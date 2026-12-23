@@ -9,7 +9,6 @@ import (
 	"github.com/Sab-429/kitchen/services/orders/types"
 )
 
-
 type OrdersHTTPHandler struct {
 	ordersService types.OrderService
 }
@@ -24,6 +23,7 @@ func NewHTTPOrdersHandler(orderService types.OrderService) *OrdersHTTPHandler {
 func (h *OrdersHTTPHandler) RegisterRouter(router *http.ServeMux) {
 	router.HandleFunc("POST /orders", h.CreateOrder)
 }
+
 func (h *OrdersHTTPHandler) CreateOrder(w http.ResponseWriter, r *http.Request) {
 	var req orders.CreateOrderRequest
 	err := util.ParseJSON(r, &req)
@@ -37,11 +37,11 @@ func (h *OrdersHTTPHandler) CreateOrder(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	//Build the domain object the service expects
 	order := &orders.Order{
-		CustomerId: req.CustomerId,
-		ProductId: req.ProductId,
-		Quantity: req.Quantity,
+		CustomerId:  req.CustomerId,
+		ProductId:   req.ProductId,
+		Quantity:    req.Quantity,
+		AmountPoisa: req.AmountPoisa,
 	}
 
 	if err := h.ordersService.CreateOrder(r.Context(), order); err != nil {
@@ -49,8 +49,8 @@ func (h *OrdersHTTPHandler) CreateOrder(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	util.WriteJSON(w, http.StatusCreated, map[string]any {
-		"status": "success",
+	util.WriteJSON(w, http.StatusCreated, map[string]any{
+		"status":  "success",
 		"order_id": order.OrderId,
 	})
 }
