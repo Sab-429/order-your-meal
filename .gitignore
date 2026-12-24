@@ -25,3 +25,9 @@ go.sum
 .env
 .env.local
 postman
+.neon
+node_modules/
+neon.ts
+package-lock.json
+package.json
+checkout.html

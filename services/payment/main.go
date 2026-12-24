@@ -14,7 +14,7 @@ import (
 func main() {
 	_ = godotenv.Load()
 
-	dbURL := os.Getenv("DATABASE_URL")
+	dbURL := os.Getenv("DATABASE_URL_UNPOOLED")
 	if dbURL == "" {
 		log.Fatal("DATABASE_URL is not set. Define it in .env or your environment.")
 	}
