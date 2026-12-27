@@ -17,14 +17,16 @@ import (
 	"time"
 
 	payments "github.com/Sab-429/kitchen/services/common/genProto/payments"
-	"github.com/Sab-429/kitchen/services/payment/client"
 	invclient "github.com/Sab-429/kitchen/services/orders/client"
+	"github.com/Sab-429/kitchen/services/orders/service"
+	"github.com/Sab-429/kitchen/services/payment/client"
 )
 
 var (
-	ErrPaymentNotFound    = errors.New("payment not found")
-	ErrInvalidPayment     = errors.New("invalid payment details")
-	ErrPaymentDuplicate   = errors.New("payment already exists for this order")
+	ErrPaymentNotFound     = errors.New("payment not found")
+	ErrInvalidPayment      = errors.New("invalid payment details")
+	ErrInvalidOrderID      = errors.New("invalid order_id")
+	ErrPaymentDuplicate    = errors.New("payment already exists for this order")
 	ErrOrderAmountMismatch = errors.New("payment amount does not match order amount")
 	ErrPaymentNotPending   = errors.New("payment is not in PENDING state")
 	ErrRazorpayAPI         = errors.New("razorpay API error")
@@ -39,67 +41,67 @@ type RazorpayConfig struct {
 
 // RazorpayOrderRequest matches Razorpay's create order API.
 type RazorpayOrderRequest struct {
-	Amount            int64  `json:"amount"`            // amount in paise
-	Currency          string `json:"currency"`          // "INR"
-	Receipt           string `json:"receipt"`           // unique receipt id
-	Notes             map[string]string `json:"notes,omitempty"`
-	PaymentCapture    int    `json:"payment_capture,omitempty"` // 1 = auto capture
+	Amount         int64             `json:"amount"`   // amount in paise
+	Currency       string            `json:"currency"` // "INR"
+	Receipt        string            `json:"receipt"`  // unique receipt id
+	Notes          map[string]string `json:"notes,omitempty"`
+	PaymentCapture int               `json:"payment_capture,omitempty"` // 1 = auto capture
 }
 
 // RazorpayOrderResponse matches Razorpay's create order response.
 type RazorpayOrderResponse struct {
-	ID               string `json:"id"`
-	Entity           string `json:"entity"`
-	Amount           int64  `json:"amount"`
-	AmountPaid       int64  `json:"amount_paid"`
-	AmountDue        int64  `json:"amount_due"`
-	Currency         string `json:"currency"`
-	Receipt          string `json:"receipt"`
-	OfferID          string `json:"offer_id"`
-	Status           string `json:"status"`
-	Attempts         int    `json:"attempts"`
-	Notes            map[string]string `json:"notes"`
-	CreatedAt        int64  `json:"created_at"`
+	ID         string            `json:"id"`
+	Entity     string            `json:"entity"`
+	Amount     int64             `json:"amount"`
+	AmountPaid int64             `json:"amount_paid"`
+	AmountDue  int64             `json:"amount_due"`
+	Currency   string            `json:"currency"`
+	Receipt    string            `json:"receipt"`
+	OfferID    string            `json:"offer_id"`
+	Status     string            `json:"status"`
+	Attempts   int               `json:"attempts"`
+	Notes      map[string]string `json:"notes"`
+	CreatedAt  int64             `json:"created_at"`
 }
 
 // RazorpayPaymentResponse matches Razorpay's fetch payment response.
 type RazorpayPaymentResponse struct {
-	ID               string `json:"id"`
-	Entity           string `json:"entity"`
-	Amount           int64  `json:"amount"`
-	Currency         string `json:"currency"`
-	Status           string `json:"status"`
-	OrderID          string `json:"order_id"`
-	InvoiceID        string `json:"invoice_id"`
-	International    bool   `json:"international"`
-	Method           string `json:"method"`
-	AmountTransfered int64  `json:"amount_transfered"`
-	Bank             string `json:"bank"`
-	Wallet           string `json:"wallet"`
-	Vpa              string `json:"vpa"`
-	PayerAccount     string `json:"payer_account"`
-	Contact          string `json:"contact"`
+	ID               string            `json:"id"`
+	Entity           string            `json:"entity"`
+	Amount           int64             `json:"amount"`
+	Currency         string            `json:"currency"`
+	Status           string            `json:"status"`
+	OrderID          string            `json:"order_id"`
+	InvoiceID        string            `json:"invoice_id"`
+	International    bool              `json:"international"`
+	Method           string            `json:"method"`
+	AmountTransfered int64             `json:"amount_transfered"`
+	Bank             string            `json:"bank"`
+	Wallet           string            `json:"wallet"`
+	Vpa              string            `json:"vpa"`
+	PayerAccount     string            `json:"payer_account"`
+	Contact          string            `json:"contact"`
 	Notes            map[string]string `json:"notes"`
-	Fee              int64  `json:"fee"`
-	Tax              int64  `json:"tax"`
-	ErrorCode        string `json:"error_code"`
-	ErrorDescription string `json:"error_description"`
-	ErrorSource      string `json:"error_source"`
-	ErrorStep        string `json:"error_step"`
-	ErrorReason      string `json:"error_reason"`
+	Fee              int64             `json:"fee"`
+	Tax              int64             `json:"tax"`
+	ErrorCode        string            `json:"error_code"`
+	ErrorDescription string            `json:"error_description"`
+	ErrorSource      string            `json:"error_source"`
+	ErrorStep        string            `json:"error_step"`
+	ErrorReason      string            `json:"error_reason"`
 	AcquirerData     map[string]string `json:"acquirer_data"`
-	CreatedAt        int64  `json:"created_at"`
+	CreatedAt        int64             `json:"created_at"`
 }
 
 // PaymentService persists payments in PostgreSQL (Neon) and integrates
 // with Razorpay payment gateway (test mode).
 type PaymentService struct {
-	mu            sync.RWMutex
-	db            *sql.DB
-	oc            *client.OrderClient
-	invCli        *invclient.InventoryClient
-	razorpay      *RazorpayConfig
-	httpClient    *http.Client
+	mu         sync.RWMutex
+	db         *sql.DB
+	oc         *client.OrderClient
+	invCli     *invclient.InventoryClient
+	razorpay   *RazorpayConfig
+	httpClient *http.Client
 }
 
 func NewPaymentService(db *sql.DB, orderClient *client.OrderClient, inventoryCli *invclient.InventoryClient, keyID, keySecret string) *PaymentService {
@@ -193,12 +195,20 @@ func (s *PaymentService) CreatePayment(ctx context.Context, payment *payments.Pa
 	}
 
 	// Verify the order exists and the customer matches before charging.
+	//verify order exists or not before creating payment
 	order, err := s.oc.GetOrder(ctx, payment.OrderId)
 	if err != nil {
+		if errors.Is(err, service.ErrOrderNotFound) {
+			log.Printf("[PAYMENT] Invalid order_id attempted: order_id=%d", payment.OrderId)
+			return ErrInvalidOrderID
+		}
 		return fmt.Errorf("order lookup failed: %w", err)
 	}
 	if order.CustomerId != payment.CustomerId {
 		return fmt.Errorf("%w: customer %d does not match order customer %d", ErrInvalidPayment, payment.CustomerId, order.CustomerId)
+	}
+	if order.OrderId != payment.OrderId {
+		return fmt.Errorf("%w: order %d does not match with customer order %d", ErrInvalidOrderID, payment.OrderId, order.OrderId)
 	}
 
 	// Derive amount server-side from the order (amount_poisa is in minor units).
@@ -216,7 +226,7 @@ func (s *PaymentService) CreatePayment(ctx context.Context, payment *payments.Pa
 		Receipt:        razorpayOrderID,
 		PaymentCapture: 1, // auto-capture
 		Notes: map[string]string{
-			"order_id":  fmt.Sprintf("%d", payment.OrderId),
+			"order_id":    fmt.Sprintf("%d", payment.OrderId),
 			"customer_id": fmt.Sprintf("%d", payment.CustomerId),
 		},
 	})

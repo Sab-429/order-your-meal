@@ -2,7 +2,11 @@ package handler
 
 import (
 	"context"
+	"errors"
+	"log"
+
 	payments "github.com/Sab-429/kitchen/services/common/genProto/payments"
+	"github.com/Sab-429/kitchen/services/payment/service"
 	"github.com/Sab-429/kitchen/services/payment/types"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -32,9 +36,15 @@ func (h *PaymentsgRPCHandler) CreatePayment(ctx context.Context, req *payments.C
 	}
 	err := h.paymentsService.CreatePayment(ctx, payment)
 	if err != nil {
+		// Invalid order_id — return clean status in response body for frontend.
+		if errors.Is(err, service.ErrInvalidOrderID) {
+			log.Printf("[PAYMENT] Invalid order_id rejected: order_id=%d customer_id=%d", req.OrderId, req.CustomerId)
+			return &payments.CreatePaymentResponse{
+				Status: "invalid",
+			}, nil
+		}
 		return nil, err
 	}
-
 	return &payments.CreatePaymentResponse{
 		Status:        payment.Status,
 		PaymentId:     payment.PaymentId,
@@ -48,7 +58,7 @@ func (h *PaymentsgRPCHandler) VerifyPayment(ctx context.Context, req *payments.V
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 	return &payments.VerifyPaymentResponse{
-		Status:   "SUCCESS",
+		Status:    "SUCCESS",
 		PaymentId: req.PaymentId,
 		OrderId:   0, // will be filled by service if needed
 	}, nil
@@ -60,7 +70,7 @@ func (h *PaymentsgRPCHandler) FailPayment(ctx context.Context, req *payments.Fai
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 	return &payments.FailPaymentResponse{
-		Status:   "FAILED",
+		Status:    "FAILED",
 		PaymentId: req.PaymentId,
 		OrderId:   0,
 	}, nil
