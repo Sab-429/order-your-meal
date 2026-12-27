@@ -337,12 +337,55 @@ func (s *PaymentService) VerifyPayment(ctx context.Context, paymentID int32, raz
 	log.Printf("Razorpay payment fetch: id=%s status=%s order_id=%s amount=%d",
 		razorpayPayment.ID, razorpayPayment.Status, razorpayPayment.OrderID, razorpayPayment.Amount)
 
-	// Determine final status based on Razorpay response.
+	//Critical issue - Businesslogic - verify Razorpay payment amount matches our stored order amount
+	//major flaw := Trusting client-provided amounts(my ex) - Always trust server strored amount(my love, love u bbyyy)
+
+	if razorpayPayment.Amount != payment.AmountPoisa {
+		log.Printf("[PAYMENT] Amount mismatch: order_id=%d stored_amount=%d razorpay_amount=%d",
+			payment.OrderId, payment.AmountPoisa, razorpayPayment.Amount)
+
+		// Mark payment as failed due to amount mismatch.
+		if _, err := s.db.ExecContext(ctx, `UPDATE payments SET status = $1 WHERE payment_id = $2`, "FAILED", paymentID); err != nil {
+			return fmt.Errorf("mark payment failed: %w", err)
+		}
+
+		//Release stock for amount mismatch
+
+		reservationID := fmt.Sprintf("res_%d", payment.OrderId)
+		if relErr := s.invCli.ReleaseStock(ctx, reservationID); relErr != nil {
+			log.Printf("warning: failed to release stock for reservation %s: %v", reservationID, relErr)
+		}
+		// Update order status to FAILED.
+		if updErr := s.oc.UpdateOrderStatus(ctx, payment.OrderId, "FAILED", 0); updErr != nil {
+			log.Printf("warning: failed to update order status: %v", updErr)
+		}
+		return fmt.Errorf("%w: stored=%d razorpay=%d", ErrOrderAmountMismatch, payment.AmountPoisa, razorpayPayment.Amount)
+	}
+	// CRITICAL: Verify Razorpay order_id matches our stored razorpay_order_id.
+
+	if razorpayPayment.OrderID != storedRazorpayOrderID {
+		log.Printf("[PAYMENT] Order ID mismatch: payment_id=%d stored_order=%s razorpay_order=%s",
+			paymentID, storedRazorpayOrderID, razorpayPayment.OrderID)
+		if _, err := s.db.ExecContext(ctx, `UPDATE payments SET status = $1 WHERE payment_id = $2`, "FAILED", paymentID); err != nil {
+			return fmt.Errorf("mark payment failed: %w", err)
+		}
+		//Release stock for amount mismatch
+
+		reservationID := fmt.Sprintf("res_%d", payment.OrderId)
+		if relErr := s.invCli.ReleaseStock(ctx, reservationID); relErr != nil {
+			log.Printf("warning: failed to release stock for reservation %s: %v", reservationID, relErr)
+		}
+		if updErr := s.oc.UpdateOrderStatus(ctx, payment.OrderId, "FAILED", 0); updErr != nil {
+			log.Printf("warning: failed to update order status: %v", updErr)
+		}
+
+		return fmt.Errorf("%w: stored=%s razorpay=%s", ErrInvalidOrderID, storedRazorpayOrderID, razorpayPayment.OrderID)
+	}
+	// // Determine final status based on Razorpay response.
 	finalStatus := "FAILED"
 	if razorpayPayment.Status == "captured" || razorpayPayment.Status == "authorized" {
 		finalStatus = "SUCCESS"
 	}
-
 	// Update payment status.
 	if _, err := s.db.ExecContext(ctx,
 		`UPDATE payments SET status = $1, razorpay_payment_id = $2, razorpay_signature = $3 WHERE payment_id = $4`,
