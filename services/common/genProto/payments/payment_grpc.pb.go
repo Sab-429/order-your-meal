@@ -19,11 +19,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PaymentService_CreatePayment_FullMethodName = "/payment.PaymentService/CreatePayment"
-	PaymentService_GetPayment_FullMethodName    = "/payment.PaymentService/GetPayment"
-	PaymentService_GetPayments_FullMethodName   = "/payment.PaymentService/GetPayments"
-	PaymentService_VerifyPayment_FullMethodName = "/payment.PaymentService/VerifyPayment"
-	PaymentService_FailPayment_FullMethodName   = "/payment.PaymentService/FailPayment"
+	PaymentService_CreatePayment_FullMethodName  = "/payment.PaymentService/CreatePayment"
+	PaymentService_GetPayment_FullMethodName     = "/payment.PaymentService/GetPayment"
+	PaymentService_GetPayments_FullMethodName    = "/payment.PaymentService/GetPayments"
+	PaymentService_VerifyPayment_FullMethodName  = "/payment.PaymentService/VerifyPayment"
+	PaymentService_FailPayment_FullMethodName    = "/payment.PaymentService/FailPayment"
+	PaymentService_RefundPayment_FullMethodName  = "/payment.PaymentService/RefundPayment"
+	PaymentService_PaymentWebhook_FullMethodName = "/payment.PaymentService/PaymentWebhook"
 )
 
 // PaymentServiceClient is the client API for PaymentService service.
@@ -35,6 +37,10 @@ type PaymentServiceClient interface {
 	GetPayments(ctx context.Context, in *GetPaymentsRequest, opts ...grpc.CallOption) (*GetPaymentsResponse, error)
 	VerifyPayment(ctx context.Context, in *VerifyPaymentRequest, opts ...grpc.CallOption) (*VerifyPaymentResponse, error)
 	FailPayment(ctx context.Context, in *FailPaymentRequest, opts ...grpc.CallOption) (*FailPaymentResponse, error)
+	// FIX #21-23: Refund RPC added (was missing entirely).
+	RefundPayment(ctx context.Context, in *RefundPaymentRequest, opts ...grpc.CallOption) (*RefundPaymentResponse, error)
+	// FIX #13: Webhook RPC added so Razorpay can notify the service directly (was missing).
+	PaymentWebhook(ctx context.Context, in *PaymentWebhookRequest, opts ...grpc.CallOption) (*PaymentWebhookResponse, error)
 }
 
 type paymentServiceClient struct {
@@ -95,6 +101,26 @@ func (c *paymentServiceClient) FailPayment(ctx context.Context, in *FailPaymentR
 	return out, nil
 }
 
+func (c *paymentServiceClient) RefundPayment(ctx context.Context, in *RefundPaymentRequest, opts ...grpc.CallOption) (*RefundPaymentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RefundPaymentResponse)
+	err := c.cc.Invoke(ctx, PaymentService_RefundPayment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentServiceClient) PaymentWebhook(ctx context.Context, in *PaymentWebhookRequest, opts ...grpc.CallOption) (*PaymentWebhookResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PaymentWebhookResponse)
+	err := c.cc.Invoke(ctx, PaymentService_PaymentWebhook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaymentServiceServer is the server API for PaymentService service.
 // All implementations must embed UnimplementedPaymentServiceServer
 // for forward compatibility.
@@ -104,6 +130,10 @@ type PaymentServiceServer interface {
 	GetPayments(context.Context, *GetPaymentsRequest) (*GetPaymentsResponse, error)
 	VerifyPayment(context.Context, *VerifyPaymentRequest) (*VerifyPaymentResponse, error)
 	FailPayment(context.Context, *FailPaymentRequest) (*FailPaymentResponse, error)
+	// FIX #21-23: Refund RPC added (was missing entirely).
+	RefundPayment(context.Context, *RefundPaymentRequest) (*RefundPaymentResponse, error)
+	// FIX #13: Webhook RPC added so Razorpay can notify the service directly (was missing).
+	PaymentWebhook(context.Context, *PaymentWebhookRequest) (*PaymentWebhookResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
 
@@ -128,6 +158,12 @@ func (UnimplementedPaymentServiceServer) VerifyPayment(context.Context, *VerifyP
 }
 func (UnimplementedPaymentServiceServer) FailPayment(context.Context, *FailPaymentRequest) (*FailPaymentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method FailPayment not implemented")
+}
+func (UnimplementedPaymentServiceServer) RefundPayment(context.Context, *RefundPaymentRequest) (*RefundPaymentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RefundPayment not implemented")
+}
+func (UnimplementedPaymentServiceServer) PaymentWebhook(context.Context, *PaymentWebhookRequest) (*PaymentWebhookResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PaymentWebhook not implemented")
 }
 func (UnimplementedPaymentServiceServer) mustEmbedUnimplementedPaymentServiceServer() {}
 func (UnimplementedPaymentServiceServer) testEmbeddedByValue()                        {}
@@ -240,6 +276,42 @@ func _PaymentService_FailPayment_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentService_RefundPayment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefundPaymentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).RefundPayment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_RefundPayment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).RefundPayment(ctx, req.(*RefundPaymentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentService_PaymentWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PaymentWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).PaymentWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_PaymentWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).PaymentWebhook(ctx, req.(*PaymentWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PaymentService_ServiceDesc is the grpc.ServiceDesc for PaymentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -266,6 +338,14 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FailPayment",
 			Handler:    _PaymentService_FailPayment_Handler,
+		},
+		{
+			MethodName: "RefundPayment",
+			Handler:    _PaymentService_RefundPayment_Handler,
+		},
+		{
+			MethodName: "PaymentWebhook",
+			Handler:    _PaymentService_PaymentWebhook_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

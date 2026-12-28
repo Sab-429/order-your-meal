@@ -26,11 +26,12 @@ type Payment struct {
 	PaymentId     int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
 	OrderId       int32                  `protobuf:"varint,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	CustomerId    int32                  `protobuf:"varint,3,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
-	Amount        float64                `protobuf:"fixed64,4,opt,name=amount,proto3" json:"amount,omitempty"`
 	PaymentMethod string                 `protobuf:"bytes,5,opt,name=payment_method,json=paymentMethod,proto3" json:"payment_method,omitempty"`
 	Status        string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
 	TransactionId string                 `protobuf:"bytes,7,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
 	AmountPoisa   int64                  `protobuf:"varint,8,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"`
+	// FIX #11: Currency field added so verification can check expected vs actual.
+	Currency      string `protobuf:"bytes,9,opt,name=currency,proto3" json:"currency,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -86,13 +87,6 @@ func (x *Payment) GetCustomerId() int32 {
 	return 0
 }
 
-func (x *Payment) GetAmount() float64 {
-	if x != nil {
-		return x.Amount
-	}
-	return 0
-}
-
 func (x *Payment) GetPaymentMethod() string {
 	if x != nil {
 		return x.PaymentMethod
@@ -121,11 +115,22 @@ func (x *Payment) GetAmountPoisa() int64 {
 	return 0
 }
 
+func (x *Payment) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
 type CreatePaymentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	OrderId       int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	CustomerId    int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	PaymentMethod string                 `protobuf:"bytes,4,opt,name=payment_method,json=paymentMethod,proto3" json:"payment_method,omitempty"`
+	// FIX #4: Idempotency key added so retries after timeout don't create duplicate gateway orders.
+	IdempotencyKey string `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	// FIX #11: Expected currency (defaults to "INR" server-side if empty).
+	Currency      string `protobuf:"bytes,6,opt,name=currency,proto3" json:"currency,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -181,13 +186,28 @@ func (x *CreatePaymentRequest) GetPaymentMethod() string {
 	return ""
 }
 
+func (x *CreatePaymentRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+func (x *CreatePaymentRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
 type CreatePaymentResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
-	PaymentId     int32                  `protobuf:"varint,2,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
-	TransactionId string                 `protobuf:"bytes,3,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Status          string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	PaymentId       int32                  `protobuf:"varint,2,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	TransactionId   string                 `protobuf:"bytes,3,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
+	RazorpayOrderId string                 `protobuf:"bytes,4,opt,name=razorpay_order_id,json=razorpayOrderId,proto3" json:"razorpay_order_id,omitempty"` // returned so frontend can poll/verify
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CreatePaymentResponse) Reset() {
@@ -241,9 +261,18 @@ func (x *CreatePaymentResponse) GetTransactionId() string {
 	return ""
 }
 
+func (x *CreatePaymentResponse) GetRazorpayOrderId() string {
+	if x != nil {
+		return x.RazorpayOrderId
+	}
+	return ""
+}
+
 type GetPaymentRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PaymentId     int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	// FIX #5: customer_id added so ownership can be verified on read.
+	CustomerId    int32 `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -281,6 +310,13 @@ func (*GetPaymentRequest) Descriptor() ([]byte, []int) {
 func (x *GetPaymentRequest) GetPaymentId() int32 {
 	if x != nil {
 		return x.PaymentId
+	}
+	return 0
+}
+
+func (x *GetPaymentRequest) GetCustomerId() int32 {
+	if x != nil {
+		return x.CustomerId
 	}
 	return 0
 }
@@ -330,8 +366,10 @@ func (x *GetPaymentResponse) GetPayment() *Payment {
 }
 
 type GetPaymentsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OrderId       int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	OrderId int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	// FIX #5: customer_id added so ownership can be verified on read.
+	CustomerId    int32 `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -369,6 +407,13 @@ func (*GetPaymentsRequest) Descriptor() ([]byte, []int) {
 func (x *GetPaymentsRequest) GetOrderId() int32 {
 	if x != nil {
 		return x.OrderId
+	}
+	return 0
+}
+
+func (x *GetPaymentsRequest) GetCustomerId() int32 {
+	if x != nil {
+		return x.CustomerId
 	}
 	return 0
 }
@@ -641,39 +686,296 @@ func (x *FailPaymentResponse) GetOrderId() int32 {
 	return 0
 }
 
+// FIX #21-23: Refund messages added.
+type RefundPaymentRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId      int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	AmountPoisa    int32                  `protobuf:"varint,2,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"` // refund amount in paisa
+	IdempotencyKey string                 `protobuf:"bytes,3,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RefundPaymentRequest) Reset() {
+	*x = RefundPaymentRequest{}
+	mi := &file_payment_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefundPaymentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefundPaymentRequest) ProtoMessage() {}
+
+func (x *RefundPaymentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefundPaymentRequest.ProtoReflect.Descriptor instead.
+func (*RefundPaymentRequest) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *RefundPaymentRequest) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
+	}
+	return 0
+}
+
+func (x *RefundPaymentRequest) GetAmountPoisa() int32 {
+	if x != nil {
+		return x.AmountPoisa
+	}
+	return 0
+}
+
+func (x *RefundPaymentRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type RefundPaymentResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Status           string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	PaymentId        int32                  `protobuf:"varint,2,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	RazorpayRefundId string                 `protobuf:"bytes,3,opt,name=razorpay_refund_id,json=razorpayRefundId,proto3" json:"razorpay_refund_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *RefundPaymentResponse) Reset() {
+	*x = RefundPaymentResponse{}
+	mi := &file_payment_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefundPaymentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefundPaymentResponse) ProtoMessage() {}
+
+func (x *RefundPaymentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefundPaymentResponse.ProtoReflect.Descriptor instead.
+func (*RefundPaymentResponse) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *RefundPaymentResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *RefundPaymentResponse) GetPaymentId() int32 {
+	if x != nil {
+		return x.PaymentId
+	}
+	return 0
+}
+
+func (x *RefundPaymentResponse) GetRazorpayRefundId() string {
+	if x != nil {
+		return x.RazorpayRefundId
+	}
+	return ""
+}
+
+// FIX #13: Webhook messages added.
+type PaymentWebhookRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	RazorpayEventId   string                 `protobuf:"bytes,1,opt,name=razorpay_event_id,json=razorpayEventId,proto3" json:"razorpay_event_id,omitempty"` // unique Razorpay webhook event id for idempotency
+	RazorpayPaymentId string                 `protobuf:"bytes,2,opt,name=razorpay_payment_id,json=razorpayPaymentId,proto3" json:"razorpay_payment_id,omitempty"`
+	RazorpayOrderId   string                 `protobuf:"bytes,3,opt,name=razorpay_order_id,json=razorpayOrderId,proto3" json:"razorpay_order_id,omitempty"`
+	RazorpaySignature string                 `protobuf:"bytes,4,opt,name=razorpay_signature,json=razorpaySignature,proto3" json:"razorpay_signature,omitempty"` // webhook signature secret
+	Payload           string                 `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"`                                              // raw webhook JSON payload
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PaymentWebhookRequest) Reset() {
+	*x = PaymentWebhookRequest{}
+	mi := &file_payment_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaymentWebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaymentWebhookRequest) ProtoMessage() {}
+
+func (x *PaymentWebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaymentWebhookRequest.ProtoReflect.Descriptor instead.
+func (*PaymentWebhookRequest) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *PaymentWebhookRequest) GetRazorpayEventId() string {
+	if x != nil {
+		return x.RazorpayEventId
+	}
+	return ""
+}
+
+func (x *PaymentWebhookRequest) GetRazorpayPaymentId() string {
+	if x != nil {
+		return x.RazorpayPaymentId
+	}
+	return ""
+}
+
+func (x *PaymentWebhookRequest) GetRazorpayOrderId() string {
+	if x != nil {
+		return x.RazorpayOrderId
+	}
+	return ""
+}
+
+func (x *PaymentWebhookRequest) GetRazorpaySignature() string {
+	if x != nil {
+		return x.RazorpaySignature
+	}
+	return ""
+}
+
+func (x *PaymentWebhookRequest) GetPayload() string {
+	if x != nil {
+		return x.Payload
+	}
+	return ""
+}
+
+type PaymentWebhookResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PaymentWebhookResponse) Reset() {
+	*x = PaymentWebhookResponse{}
+	mi := &file_payment_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaymentWebhookResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaymentWebhookResponse) ProtoMessage() {}
+
+func (x *PaymentWebhookResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaymentWebhookResponse.ProtoReflect.Descriptor instead.
+func (*PaymentWebhookResponse) Descriptor() ([]byte, []int) {
+	return file_payment_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *PaymentWebhookResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *PaymentWebhookResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 var File_payment_proto protoreflect.FileDescriptor
 
 const file_payment_proto_rawDesc = "" +
 	"\n" +
-	"\rpayment.proto\x12\apayment\"\x85\x02\n" +
+	"\rpayment.proto\x12\apayment\"\x8f\x02\n" +
 	"\aPayment\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\x05R\aorderId\x12\x1f\n" +
 	"\vcustomer_id\x18\x03 \x01(\x05R\n" +
-	"customerId\x12\x16\n" +
-	"\x06amount\x18\x04 \x01(\x01R\x06amount\x12%\n" +
+	"customerId\x12%\n" +
 	"\x0epayment_method\x18\x05 \x01(\tR\rpaymentMethod\x12\x16\n" +
 	"\x06status\x18\x06 \x01(\tR\x06status\x12%\n" +
 	"\x0etransaction_id\x18\a \x01(\tR\rtransactionId\x12!\n" +
-	"\famount_poisa\x18\b \x01(\x03R\vamountPoisa\"\x7f\n" +
+	"\famount_poisa\x18\b \x01(\x03R\vamountPoisa\x12\x1a\n" +
+	"\bcurrency\x18\t \x01(\tR\bcurrencyJ\x04\b\x04\x10\x05\"\xc4\x01\n" +
 	"\x14CreatePaymentRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\x05R\aorderId\x12\x1f\n" +
 	"\vcustomer_id\x18\x02 \x01(\x05R\n" +
 	"customerId\x12%\n" +
-	"\x0epayment_method\x18\x04 \x01(\tR\rpaymentMethodJ\x04\b\x03\x10\x04\"u\n" +
+	"\x0epayment_method\x18\x04 \x01(\tR\rpaymentMethod\x12'\n" +
+	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\x12\x1a\n" +
+	"\bcurrency\x18\x06 \x01(\tR\bcurrencyJ\x04\b\x03\x10\x04\"\xa1\x01\n" +
 	"\x15CreatePaymentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12%\n" +
-	"\x0etransaction_id\x18\x03 \x01(\tR\rtransactionId\"2\n" +
+	"\x0etransaction_id\x18\x03 \x01(\tR\rtransactionId\x12*\n" +
+	"\x11razorpay_order_id\x18\x04 \x01(\tR\x0frazorpayOrderId\"S\n" +
 	"\x11GetPaymentRequest\x12\x1d\n" +
 	"\n" +
-	"payment_id\x18\x01 \x01(\x05R\tpaymentId\"@\n" +
+	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12\x1f\n" +
+	"\vcustomer_id\x18\x02 \x01(\x05R\n" +
+	"customerId\"@\n" +
 	"\x12GetPaymentResponse\x12*\n" +
-	"\apayment\x18\x01 \x01(\v2\x10.payment.PaymentR\apayment\"/\n" +
+	"\apayment\x18\x01 \x01(\v2\x10.payment.PaymentR\apayment\"P\n" +
 	"\x12GetPaymentsRequest\x12\x19\n" +
-	"\border_id\x18\x01 \x01(\x05R\aorderId\"C\n" +
+	"\border_id\x18\x01 \x01(\x05R\aorderId\x12\x1f\n" +
+	"\vcustomer_id\x18\x02 \x01(\x05R\n" +
+	"customerId\"C\n" +
 	"\x13GetPaymentsResponse\x12,\n" +
 	"\bpayments\x18\x01 \x03(\v2\x10.payment.PaymentR\bpayments\"\x94\x01\n" +
 	"\x14VerifyPaymentRequest\x12\x1d\n" +
@@ -693,14 +995,35 @@ const file_payment_proto_rawDesc = "" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12\x19\n" +
-	"\border_id\x18\x03 \x01(\x05R\aorderId2\x8b\x03\n" +
+	"\border_id\x18\x03 \x01(\x05R\aorderId\"\x81\x01\n" +
+	"\x14RefundPaymentRequest\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12!\n" +
+	"\famount_poisa\x18\x02 \x01(\x05R\vamountPoisa\x12'\n" +
+	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"|\n" +
+	"\x15RefundPaymentResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12,\n" +
+	"\x12razorpay_refund_id\x18\x03 \x01(\tR\x10razorpayRefundId\"\xe8\x01\n" +
+	"\x15PaymentWebhookRequest\x12*\n" +
+	"\x11razorpay_event_id\x18\x01 \x01(\tR\x0frazorpayEventId\x12.\n" +
+	"\x13razorpay_payment_id\x18\x02 \x01(\tR\x11razorpayPaymentId\x12*\n" +
+	"\x11razorpay_order_id\x18\x03 \x01(\tR\x0frazorpayOrderId\x12-\n" +
+	"\x12razorpay_signature\x18\x04 \x01(\tR\x11razorpaySignature\x12\x18\n" +
+	"\apayload\x18\x05 \x01(\tR\apayload\"J\n" +
+	"\x16PaymentWebhookResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage2\xae\x04\n" +
 	"\x0ePaymentService\x12N\n" +
 	"\rCreatePayment\x12\x1d.payment.CreatePaymentRequest\x1a\x1e.payment.CreatePaymentResponse\x12E\n" +
 	"\n" +
 	"GetPayment\x12\x1a.payment.GetPaymentRequest\x1a\x1b.payment.GetPaymentResponse\x12H\n" +
 	"\vGetPayments\x12\x1b.payment.GetPaymentsRequest\x1a\x1c.payment.GetPaymentsResponse\x12N\n" +
 	"\rVerifyPayment\x12\x1d.payment.VerifyPaymentRequest\x1a\x1e.payment.VerifyPaymentResponse\x12H\n" +
-	"\vFailPayment\x12\x1b.payment.FailPaymentRequest\x1a\x1c.payment.FailPaymentResponseBFZDgithub.com/Sab-429/kitchen/services/common/genProto/payments;paymentb\x06proto3"
+	"\vFailPayment\x12\x1b.payment.FailPaymentRequest\x1a\x1c.payment.FailPaymentResponse\x12N\n" +
+	"\rRefundPayment\x12\x1d.payment.RefundPaymentRequest\x1a\x1e.payment.RefundPaymentResponse\x12Q\n" +
+	"\x0ePaymentWebhook\x12\x1e.payment.PaymentWebhookRequest\x1a\x1f.payment.PaymentWebhookResponseBFZDgithub.com/Sab-429/kitchen/services/common/genProto/payments;paymentb\x06proto3"
 
 var (
 	file_payment_proto_rawDescOnce sync.Once
@@ -714,19 +1037,23 @@ func file_payment_proto_rawDescGZIP() []byte {
 	return file_payment_proto_rawDescData
 }
 
-var file_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_payment_proto_goTypes = []any{
-	(*Payment)(nil),               // 0: payment.Payment
-	(*CreatePaymentRequest)(nil),  // 1: payment.CreatePaymentRequest
-	(*CreatePaymentResponse)(nil), // 2: payment.CreatePaymentResponse
-	(*GetPaymentRequest)(nil),     // 3: payment.GetPaymentRequest
-	(*GetPaymentResponse)(nil),    // 4: payment.GetPaymentResponse
-	(*GetPaymentsRequest)(nil),    // 5: payment.GetPaymentsRequest
-	(*GetPaymentsResponse)(nil),   // 6: payment.GetPaymentsResponse
-	(*VerifyPaymentRequest)(nil),  // 7: payment.VerifyPaymentRequest
-	(*VerifyPaymentResponse)(nil), // 8: payment.VerifyPaymentResponse
-	(*FailPaymentRequest)(nil),    // 9: payment.FailPaymentRequest
-	(*FailPaymentResponse)(nil),   // 10: payment.FailPaymentResponse
+	(*Payment)(nil),                // 0: payment.Payment
+	(*CreatePaymentRequest)(nil),   // 1: payment.CreatePaymentRequest
+	(*CreatePaymentResponse)(nil),  // 2: payment.CreatePaymentResponse
+	(*GetPaymentRequest)(nil),      // 3: payment.GetPaymentRequest
+	(*GetPaymentResponse)(nil),     // 4: payment.GetPaymentResponse
+	(*GetPaymentsRequest)(nil),     // 5: payment.GetPaymentsRequest
+	(*GetPaymentsResponse)(nil),    // 6: payment.GetPaymentsResponse
+	(*VerifyPaymentRequest)(nil),   // 7: payment.VerifyPaymentRequest
+	(*VerifyPaymentResponse)(nil),  // 8: payment.VerifyPaymentResponse
+	(*FailPaymentRequest)(nil),     // 9: payment.FailPaymentRequest
+	(*FailPaymentResponse)(nil),    // 10: payment.FailPaymentResponse
+	(*RefundPaymentRequest)(nil),   // 11: payment.RefundPaymentRequest
+	(*RefundPaymentResponse)(nil),  // 12: payment.RefundPaymentResponse
+	(*PaymentWebhookRequest)(nil),  // 13: payment.PaymentWebhookRequest
+	(*PaymentWebhookResponse)(nil), // 14: payment.PaymentWebhookResponse
 }
 var file_payment_proto_depIdxs = []int32{
 	0,  // 0: payment.GetPaymentResponse.payment:type_name -> payment.Payment
@@ -736,13 +1063,17 @@ var file_payment_proto_depIdxs = []int32{
 	5,  // 4: payment.PaymentService.GetPayments:input_type -> payment.GetPaymentsRequest
 	7,  // 5: payment.PaymentService.VerifyPayment:input_type -> payment.VerifyPaymentRequest
 	9,  // 6: payment.PaymentService.FailPayment:input_type -> payment.FailPaymentRequest
-	2,  // 7: payment.PaymentService.CreatePayment:output_type -> payment.CreatePaymentResponse
-	4,  // 8: payment.PaymentService.GetPayment:output_type -> payment.GetPaymentResponse
-	6,  // 9: payment.PaymentService.GetPayments:output_type -> payment.GetPaymentsResponse
-	8,  // 10: payment.PaymentService.VerifyPayment:output_type -> payment.VerifyPaymentResponse
-	10, // 11: payment.PaymentService.FailPayment:output_type -> payment.FailPaymentResponse
-	7,  // [7:12] is the sub-list for method output_type
-	2,  // [2:7] is the sub-list for method input_type
+	11, // 7: payment.PaymentService.RefundPayment:input_type -> payment.RefundPaymentRequest
+	13, // 8: payment.PaymentService.PaymentWebhook:input_type -> payment.PaymentWebhookRequest
+	2,  // 9: payment.PaymentService.CreatePayment:output_type -> payment.CreatePaymentResponse
+	4,  // 10: payment.PaymentService.GetPayment:output_type -> payment.GetPaymentResponse
+	6,  // 11: payment.PaymentService.GetPayments:output_type -> payment.GetPaymentsResponse
+	8,  // 12: payment.PaymentService.VerifyPayment:output_type -> payment.VerifyPaymentResponse
+	10, // 13: payment.PaymentService.FailPayment:output_type -> payment.FailPaymentResponse
+	12, // 14: payment.PaymentService.RefundPayment:output_type -> payment.RefundPaymentResponse
+	14, // 15: payment.PaymentService.PaymentWebhook:output_type -> payment.PaymentWebhookResponse
+	9,  // [9:16] is the sub-list for method output_type
+	2,  // [2:9] is the sub-list for method input_type
 	2,  // [2:2] is the sub-list for extension type_name
 	2,  // [2:2] is the sub-list for extension extendee
 	0,  // [0:2] is the sub-list for field type_name
@@ -759,7 +1090,7 @@ func file_payment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payment_proto_rawDesc), len(file_payment_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
