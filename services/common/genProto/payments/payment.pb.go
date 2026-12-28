@@ -30,8 +30,7 @@ type Payment struct {
 	Status        string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
 	TransactionId string                 `protobuf:"bytes,7,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
 	AmountPoisa   int64                  `protobuf:"varint,8,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"`
-	// FIX #11: Currency field added so verification can check expected vs actual.
-	Currency      string `protobuf:"bytes,9,opt,name=currency,proto3" json:"currency,omitempty"`
+	Currency      string                 `protobuf:"bytes,9,opt,name=currency,proto3" json:"currency,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -123,16 +122,14 @@ func (x *Payment) GetCurrency() string {
 }
 
 type CreatePaymentRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OrderId       int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	CustomerId    int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
-	PaymentMethod string                 `protobuf:"bytes,4,opt,name=payment_method,json=paymentMethod,proto3" json:"payment_method,omitempty"`
-	// FIX #4: Idempotency key added so retries after timeout don't create duplicate gateway orders.
-	IdempotencyKey string `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
-	// FIX #11: Expected currency (defaults to "INR" server-side if empty).
-	Currency      string `protobuf:"bytes,6,opt,name=currency,proto3" json:"currency,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	OrderId        int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	CustomerId     int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
+	PaymentMethod  string                 `protobuf:"bytes,4,opt,name=payment_method,json=paymentMethod,proto3" json:"payment_method,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	Currency       string                 `protobuf:"bytes,6,opt,name=currency,proto3" json:"currency,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreatePaymentRequest) Reset() {
@@ -205,7 +202,7 @@ type CreatePaymentResponse struct {
 	Status          string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
 	PaymentId       int32                  `protobuf:"varint,2,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
 	TransactionId   string                 `protobuf:"bytes,3,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
-	RazorpayOrderId string                 `protobuf:"bytes,4,opt,name=razorpay_order_id,json=razorpayOrderId,proto3" json:"razorpay_order_id,omitempty"` // returned so frontend can poll/verify
+	RazorpayOrderId string                 `protobuf:"bytes,4,opt,name=razorpay_order_id,json=razorpayOrderId,proto3" json:"razorpay_order_id,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -269,10 +266,9 @@ func (x *CreatePaymentResponse) GetRazorpayOrderId() string {
 }
 
 type GetPaymentRequest struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	PaymentId int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
-	// FIX #5: customer_id added so ownership can be verified on read.
-	CustomerId    int32 `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId     int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	CustomerId    int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -366,10 +362,9 @@ func (x *GetPaymentResponse) GetPayment() *Payment {
 }
 
 type GetPaymentsRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	OrderId int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	// FIX #5: customer_id added so ownership can be verified on read.
-	CustomerId    int32 `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       int32                  `protobuf:"varint,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	CustomerId    int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -467,6 +462,7 @@ type VerifyPaymentRequest struct {
 	PaymentId         int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
 	RazorpayPaymentId string                 `protobuf:"bytes,2,opt,name=razorpay_payment_id,json=razorpayPaymentId,proto3" json:"razorpay_payment_id,omitempty"`
 	RazorpaySignature string                 `protobuf:"bytes,3,opt,name=razorpay_signature,json=razorpaySignature,proto3" json:"razorpay_signature,omitempty"`
+	CustomerId        int32                  `protobuf:"varint,4,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -520,6 +516,13 @@ func (x *VerifyPaymentRequest) GetRazorpaySignature() string {
 		return x.RazorpaySignature
 	}
 	return ""
+}
+
+func (x *VerifyPaymentRequest) GetCustomerId() int32 {
+	if x != nil {
+		return x.CustomerId
+	}
+	return 0
 }
 
 type VerifyPaymentResponse struct {
@@ -585,6 +588,8 @@ func (x *VerifyPaymentResponse) GetOrderId() int32 {
 type FailPaymentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PaymentId     int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	CustomerId    int32                  `protobuf:"varint,2,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -624,6 +629,20 @@ func (x *FailPaymentRequest) GetPaymentId() int32 {
 		return x.PaymentId
 	}
 	return 0
+}
+
+func (x *FailPaymentRequest) GetCustomerId() int32 {
+	if x != nil {
+		return x.CustomerId
+	}
+	return 0
+}
+
+func (x *FailPaymentRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
 }
 
 type FailPaymentResponse struct {
@@ -686,12 +705,12 @@ func (x *FailPaymentResponse) GetOrderId() int32 {
 	return 0
 }
 
-// FIX #21-23: Refund messages added.
 type RefundPaymentRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	PaymentId      int32                  `protobuf:"varint,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
-	AmountPoisa    int32                  `protobuf:"varint,2,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"` // refund amount in paisa
+	AmountPoisa    int64                  `protobuf:"varint,2,opt,name=amount_poisa,json=amountPoisa,proto3" json:"amount_poisa,omitempty"` // changed from int32 to int64
 	IdempotencyKey string                 `protobuf:"bytes,3,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	Reason         string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -733,7 +752,7 @@ func (x *RefundPaymentRequest) GetPaymentId() int32 {
 	return 0
 }
 
-func (x *RefundPaymentRequest) GetAmountPoisa() int32 {
+func (x *RefundPaymentRequest) GetAmountPoisa() int64 {
 	if x != nil {
 		return x.AmountPoisa
 	}
@@ -747,11 +766,19 @@ func (x *RefundPaymentRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+func (x *RefundPaymentRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 type RefundPaymentResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	Status           string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
 	PaymentId        int32                  `protobuf:"varint,2,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
 	RazorpayRefundId string                 `protobuf:"bytes,3,opt,name=razorpay_refund_id,json=razorpayRefundId,proto3" json:"razorpay_refund_id,omitempty"`
+	RefundId         int32                  `protobuf:"varint,4,opt,name=refund_id,json=refundId,proto3" json:"refund_id,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -807,14 +834,21 @@ func (x *RefundPaymentResponse) GetRazorpayRefundId() string {
 	return ""
 }
 
-// FIX #13: Webhook messages added.
+func (x *RefundPaymentResponse) GetRefundId() int32 {
+	if x != nil {
+		return x.RefundId
+	}
+	return 0
+}
+
 type PaymentWebhookRequest struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
-	RazorpayEventId   string                 `protobuf:"bytes,1,opt,name=razorpay_event_id,json=razorpayEventId,proto3" json:"razorpay_event_id,omitempty"` // unique Razorpay webhook event id for idempotency
+	RazorpayEventId   string                 `protobuf:"bytes,1,opt,name=razorpay_event_id,json=razorpayEventId,proto3" json:"razorpay_event_id,omitempty"`
 	RazorpayPaymentId string                 `protobuf:"bytes,2,opt,name=razorpay_payment_id,json=razorpayPaymentId,proto3" json:"razorpay_payment_id,omitempty"`
 	RazorpayOrderId   string                 `protobuf:"bytes,3,opt,name=razorpay_order_id,json=razorpayOrderId,proto3" json:"razorpay_order_id,omitempty"`
-	RazorpaySignature string                 `protobuf:"bytes,4,opt,name=razorpay_signature,json=razorpaySignature,proto3" json:"razorpay_signature,omitempty"` // webhook signature secret
-	Payload           string                 `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"`                                              // raw webhook JSON payload
+	RazorpaySignature string                 `protobuf:"bytes,4,opt,name=razorpay_signature,json=razorpaySignature,proto3" json:"razorpay_signature,omitempty"`
+	Payload           string                 `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"`
+	EventType         string                 `protobuf:"bytes,6,opt,name=event_type,json=eventType,proto3" json:"event_type,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -880,6 +914,13 @@ func (x *PaymentWebhookRequest) GetRazorpaySignature() string {
 func (x *PaymentWebhookRequest) GetPayload() string {
 	if x != nil {
 		return x.Payload
+	}
+	return ""
+}
+
+func (x *PaymentWebhookRequest) GetEventType() string {
+	if x != nil {
+		return x.EventType
 	}
 	return ""
 }
@@ -977,41 +1018,50 @@ const file_payment_proto_rawDesc = "" +
 	"\vcustomer_id\x18\x02 \x01(\x05R\n" +
 	"customerId\"C\n" +
 	"\x13GetPaymentsResponse\x12,\n" +
-	"\bpayments\x18\x01 \x03(\v2\x10.payment.PaymentR\bpayments\"\x94\x01\n" +
+	"\bpayments\x18\x01 \x03(\v2\x10.payment.PaymentR\bpayments\"\xb5\x01\n" +
 	"\x14VerifyPaymentRequest\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12.\n" +
 	"\x13razorpay_payment_id\x18\x02 \x01(\tR\x11razorpayPaymentId\x12-\n" +
-	"\x12razorpay_signature\x18\x03 \x01(\tR\x11razorpaySignature\"i\n" +
+	"\x12razorpay_signature\x18\x03 \x01(\tR\x11razorpaySignature\x12\x1f\n" +
+	"\vcustomer_id\x18\x04 \x01(\x05R\n" +
+	"customerId\"i\n" +
 	"\x15VerifyPaymentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12\x19\n" +
-	"\border_id\x18\x03 \x01(\x05R\aorderId\"3\n" +
+	"\border_id\x18\x03 \x01(\x05R\aorderId\"l\n" +
 	"\x12FailPaymentRequest\x12\x1d\n" +
 	"\n" +
-	"payment_id\x18\x01 \x01(\x05R\tpaymentId\"g\n" +
+	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12\x1f\n" +
+	"\vcustomer_id\x18\x02 \x01(\x05R\n" +
+	"customerId\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"g\n" +
 	"\x13FailPaymentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12\x19\n" +
-	"\border_id\x18\x03 \x01(\x05R\aorderId\"\x81\x01\n" +
+	"\border_id\x18\x03 \x01(\x05R\aorderId\"\x99\x01\n" +
 	"\x14RefundPaymentRequest\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\x05R\tpaymentId\x12!\n" +
-	"\famount_poisa\x18\x02 \x01(\x05R\vamountPoisa\x12'\n" +
-	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"|\n" +
+	"\famount_poisa\x18\x02 \x01(\x03R\vamountPoisa\x12'\n" +
+	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\"\x99\x01\n" +
 	"\x15RefundPaymentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\x05R\tpaymentId\x12,\n" +
-	"\x12razorpay_refund_id\x18\x03 \x01(\tR\x10razorpayRefundId\"\xe8\x01\n" +
+	"\x12razorpay_refund_id\x18\x03 \x01(\tR\x10razorpayRefundId\x12\x1b\n" +
+	"\trefund_id\x18\x04 \x01(\x05R\brefundId\"\x87\x02\n" +
 	"\x15PaymentWebhookRequest\x12*\n" +
 	"\x11razorpay_event_id\x18\x01 \x01(\tR\x0frazorpayEventId\x12.\n" +
 	"\x13razorpay_payment_id\x18\x02 \x01(\tR\x11razorpayPaymentId\x12*\n" +
 	"\x11razorpay_order_id\x18\x03 \x01(\tR\x0frazorpayOrderId\x12-\n" +
 	"\x12razorpay_signature\x18\x04 \x01(\tR\x11razorpaySignature\x12\x18\n" +
-	"\apayload\x18\x05 \x01(\tR\apayload\"J\n" +
+	"\apayload\x18\x05 \x01(\tR\apayload\x12\x1d\n" +
+	"\n" +
+	"event_type\x18\x06 \x01(\tR\teventType\"J\n" +
 	"\x16PaymentWebhookResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage2\xae\x04\n" +

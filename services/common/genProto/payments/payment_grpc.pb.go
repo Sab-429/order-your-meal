@@ -37,9 +37,7 @@ type PaymentServiceClient interface {
 	GetPayments(ctx context.Context, in *GetPaymentsRequest, opts ...grpc.CallOption) (*GetPaymentsResponse, error)
 	VerifyPayment(ctx context.Context, in *VerifyPaymentRequest, opts ...grpc.CallOption) (*VerifyPaymentResponse, error)
 	FailPayment(ctx context.Context, in *FailPaymentRequest, opts ...grpc.CallOption) (*FailPaymentResponse, error)
-	// FIX #21-23: Refund RPC added (was missing entirely).
 	RefundPayment(ctx context.Context, in *RefundPaymentRequest, opts ...grpc.CallOption) (*RefundPaymentResponse, error)
-	// FIX #13: Webhook RPC added so Razorpay can notify the service directly (was missing).
 	PaymentWebhook(ctx context.Context, in *PaymentWebhookRequest, opts ...grpc.CallOption) (*PaymentWebhookResponse, error)
 }
 
@@ -130,9 +128,7 @@ type PaymentServiceServer interface {
 	GetPayments(context.Context, *GetPaymentsRequest) (*GetPaymentsResponse, error)
 	VerifyPayment(context.Context, *VerifyPaymentRequest) (*VerifyPaymentResponse, error)
 	FailPayment(context.Context, *FailPaymentRequest) (*FailPaymentResponse, error)
-	// FIX #21-23: Refund RPC added (was missing entirely).
 	RefundPayment(context.Context, *RefundPaymentRequest) (*RefundPaymentResponse, error)
-	// FIX #13: Webhook RPC added so Razorpay can notify the service directly (was missing).
 	PaymentWebhook(context.Context, *PaymentWebhookRequest) (*PaymentWebhookResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
