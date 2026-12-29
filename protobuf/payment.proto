@@ -24,6 +24,8 @@ message Payment {
     string transaction_id = 7;
     int64 amount_poisa = 8;
     string currency = 9;
+    string idempotency_key = 10;
+    string failure_reason = 11;
 }
 
 message CreatePaymentRequest {
@@ -40,6 +42,8 @@ message CreatePaymentResponse {
     int32 payment_id = 2;
     string transaction_id = 3;
     string razorpay_order_id = 4;
+    int64 amount_poisa = 5;
+    string currency = 6;
 }
 
 message GetPaymentRequest {

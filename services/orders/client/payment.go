@@ -30,14 +30,16 @@ func NewPaymentClient(address string) (*PaymentClient, error) {
 	}, nil
 }
 
-func (c *PaymentClient) CreatePayment(ctx context.Context, orderID int32, customerID int32, method string,) (*payments.CreatePaymentResponse, error) {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+func (c *PaymentClient) CreatePayment(ctx context.Context, orderID int32, customerID int32, method string, idempotencyKey, currency string) (*payments.CreatePaymentResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, 35*time.Second)
     defer cancel()
 
 	return c.client.CreatePayment(ctx, &payments.CreatePaymentRequest{
 		OrderId: orderID,
 		CustomerId: customerID,
 		PaymentMethod: method,
+		IdempotencyKey: idempotencyKey,
+		Currency: currency,
 	},)
 }
 

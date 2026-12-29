@@ -2,9 +2,14 @@ package handler
 
 import (
 	"context"
-	"google.golang.org/grpc"
+	"errors"
+
 	orders "github.com/Sab-429/kitchen/services/common/genProto/orders"
+	"github.com/Sab-429/kitchen/services/orders/service"
 	"github.com/Sab-429/kitchen/services/orders/types"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type OrdersgRPCHandler struct {
@@ -40,7 +45,10 @@ func (h *OrdersgRPCHandler) CreateOrder(ctx context.Context, req *orders.CreateO
 func (h *OrdersgRPCHandler) GetOrder(ctx context.Context, req *orders.GetOrderRequest) (*orders.GetOrderResponse, error) {
 	order, err := h.ordersService.GetOrder(ctx, req.OrderId)
 	if err != nil {
-		return nil, err
+		if errors.Is(err, service.ErrOrderNotFound) {
+			return nil, status.Error(codes.NotFound, err.Error())
+		}
+		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return &orders.GetOrderResponse{Order: order}, nil
 }
@@ -56,7 +64,10 @@ func (h *OrdersgRPCHandler) GetOrders(ctx context.Context, req *orders.GetOrders
 func (h *OrdersgRPCHandler) UpdateOrderStatus(ctx context.Context, req *orders.UpdateOrderStatusRequest) (*orders.UpdateOrderStatusResponse, error) {
 	err := h.ordersService.UpdateOrderStatus(ctx, req.OrderId, req.Status, req.PaymentId)
 	if err != nil {
-		return nil, err
+		if errors.Is(err, service.ErrOrderNotFound) {
+			return nil, status.Error(codes.NotFound, err.Error())
+		}
+		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return &orders.UpdateOrderStatusResponse{
 		Status:  req.Status,
