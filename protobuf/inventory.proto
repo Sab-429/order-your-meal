@@ -7,6 +7,7 @@ option go_package = "github.com/Sab-429/kitchen/services/common/genProto/invento
 service InventoryService {
     rpc AddStock(AddStockRequest) returns (AddStockResponse);
     rpc GetStock(GetStockRequest) returns (GetStockResponse);
+    rpc ListStocks(ListStocksRequest) returns (ListStocksResponse);
     rpc GetProductPrice(GetProductPriceRequest) returns (GetProductPriceResponse);
     rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
     rpc ReleaseStock(ReleaseStockRequest) returns (ReleaseStockResponse);
@@ -22,6 +23,8 @@ message AddStockRequest {
     int64 product_id = 1;
     int64 quantity = 2;
     int64 price_poisa = 3;
+    string name = 4;
+    string description = 5;
 }
 
 message AddStockResponse {
@@ -29,6 +32,8 @@ message AddStockResponse {
     int64 total_quantity = 2;
     int64 available_quantity = 3;
     int64 price_poisa = 4;
+    string name = 5;
+    string description = 6;
 }
 
 message GetStockRequest {
@@ -41,6 +46,14 @@ message GetStockResponse {
     int64 reserved_quantity = 3;
     int64 available_quantity = 4;
     int64 price_poisa = 5;
+    string name = 6;
+    string description = 7;
+}
+
+message ListStocksRequest {}
+
+message ListStocksResponse {
+    repeated GetStockResponse stocks = 1;
 }
 
 message GetProductPriceRequest {
